@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tukar Kado · FB Service Team</title>
+  <style>
+    :root {
+      --bg-deep: #071022;
+      --bg-mid: #0c1b36;
+      --bg-card: rgba(14, 29, 56, 0.86);
+      --gold-light: #ffe79a;
+      --gold-main: #d4af37;
+      --gold-dark: #9c7a1c;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-blue: #38bdf8;
+      --border-gold: rgba(212, 175, 55, 0.45);
+      --shadow-gold: 0 0 32px rgba(212, 175, 55, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.16), transparent 36%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.12), transparent 32%),
+        radial-gradient(circle at 50% 90%, rgba(212, 175, 55, 0.12), transparent 40%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #060e1d 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Lampu festive lembut di background */
+    .bokeh-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bokeh {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.26;
+      animation: floatBokeh 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatBokeh {
+      from { transform: translateY(0px) scale(1); opacity: 0.16; }
+      to { transform: translateY(-28px) scale(1.12); opacity: 0.36; }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    h1 {
+      font-size: clamp(1.45rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #fff6d1 0%, #f3cf65 48%, #d4af37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 18px rgba(212, 175, 55, 0.25);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: clamp(0.85rem, 1.4vw, 0.98rem);
+      letter-spacing: 0.04em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background: rgba(15, 31, 61, 0.88);
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(212, 175, 55, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.active-muted {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .icon-btn.drum-active {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: #fbbf24;
+      color: #fff;
+      animation: pulse 0.35s infinite alternate;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 20px;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Stage Card */
+    .stage-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 26px;
+      padding: 22px 20px 26px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), var(--shadow-gold);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Mode Switcher */
+    .stage-top-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(6, 14, 29, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #ffe79a 0%, #d4af37 100%);
+      color: #0b1426;
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.3);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+    }
+
+    .turn-badge {
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold-main);
+    }
+
+    .status-dot.spinning {
+      background: var(--accent-blue);
+      box-shadow: 0 0 12px var(--accent-blue);
+      animation: pulse 0.5s infinite alternate;
+    }
+
+    .status-dot.winner {
+      background: var(--accent-green);
+      box-shadow: 0 0 12px var(--accent-green);
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.88); opacity: 0.72; }
+      to { transform: scale(1.18); opacity: 1; }
+    }
+
+    /* Spin Arena (Single & Dual Pair) */
+    .spin-arena {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .slot-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .slot-role {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .pair-arrow {
+      font-size: 2.2rem;
+      color: var(--gold-light);
+      text-shadow: 0 0 18px rgba(212, 175, 55, 0.6);
+      display: none;
+    }
+
+    .spin-arena.is-pair .pair-arrow {
+      display: block;
+    }
+
+    .photo-frame-outer {
+      position: relative;
+      width: min(350px, 78vw);
+      height: min(350px, 78vw);
+      border-radius: 28px;
+      padding: 7px;
+      background: linear-gradient(135deg, #ffe9a3 0%, #c9971c 35%, #fff2c2 55%, #8c6710 100%);
+      box-shadow: 0 0 40px rgba(212, 175, 55, 0.32), 0 16px 38px rgba(0, 0, 0, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    .spin-arena.is-pair .photo-frame-outer {
+      width: min(260px, 38vw);
+      height: min(260px, 38vw);
+      min-width: 195px;
+      min-height: 195px;
+    }
+
+    .photo-frame-outer.is-spinning {
+      box-shadow: 0 0 56px rgba(255, 231, 154, 0.65), 0 0 24px rgba(56, 189, 248, 0.45);
+      transform: scale(1.015);
+    }
+
+    .photo-frame-outer.is-winner {
+      animation: winnerGlow 1.1s ease-in-out infinite alternate;
+      transform: scale(1.025);
+    }
+
+    @keyframes winnerGlow {
+      from {
+        box-shadow: 0 0 36px rgba(212, 175, 55, 0.55), 0 0 18px rgba(16, 185, 129, 0.35);
+      }
+      to {
+        box-shadow: 0 0 68px rgba(255, 231, 154, 0.9), 0 0 32px rgba(16, 185, 129, 0.6);
+      }
+    }
+
+    .photo-frame-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      background: #081226;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.1s ease;
+    }
+
+    .stage-img.blur-fast {
+      filter: blur(1.2px) brightness(1.08);
+    }
+
+    .empty-stage-msg {
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .selected-name-wrap {
+      margin-top: 14px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .selected-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      opacity: 0.82;
+      margin-bottom: 2px;
+    }
+
+    .slot-name {
+      font-size: clamp(1.45rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Controls */
+    .controls-row {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 16px;
+      padding: 15px 38px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      color: #0b1426;
+      background: linear-gradient(135deg, #fff0b3 0%, #e5be49 48%, #b98b16 100%);
+      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.15s ease, filter 0.15s ease;
+      min-width: 220px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-stop {
+      color: #ffffff;
+      background: linear-gradient(135deg, #f87171 0%, #dc2626 60%, #991b1b 100%);
+      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.38);
+    }
+
+    .winner-actions {
+      margin-top: 14px;
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .winner-actions.show {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-success {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      border-radius: 13px;
+      padding: 12px 18px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-gold);
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      background: rgba(212, 175, 55, 0.16);
+    }
+
+    .btn-challenge {
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 13px;
+      padding: 12px 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #bae6fd;
+      background: rgba(14, 165, 233, 0.16);
+      cursor: pointer;
+    }
+
+    .btn-challenge:hover {
+      background: rgba(14, 165, 233, 0.28);
+    }
+
+    .hint-bar {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: rgba(203, 213, 225, 0.78);
+    }
+
+    kbd {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      color: var(--gold-light);
+    }
+
+    /* Sidebar */
+    .side-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(6, 14, 29, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 13px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .side-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wa-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-wa {
+      flex: 1;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-wa:hover {
+      background: rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-mini-del {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini-del:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(6, 14, 29, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .history-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(212, 175, 55, 0.22);
+      color: var(--gold-light);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .history-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border-gold);
+      flex-shrink: 0;
+    }
+
+    .history-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .history-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-flow {
+      font-size: 0.74rem;
+      color: var(--gold-light);
+      opacity: 0.88;
+    }
+
+    .empty-history {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 16px 8px;
+      border: 1px dashed rgba(212, 175, 55, 0.25);
+      border-radius: 12px;
+    }
+
+    /* Daftar Selesai Mini */
+    .done-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .done-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 3px 8px 3px 4px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+
+    .done-chip img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      filter: grayscale(40%);
+    }
+
+    /* Floating Timer Widget */
+    .timer-widget {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 45;
+      background: rgba(9, 20, 42, 0.94);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), var(--shadow-gold);
+      width: 230px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    .timer-widget.open {
+      display: flex;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .timer-display {
+      font-size: 2.3rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--gold-light);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-display.urgent {
+      color: #f87171;
+      animation: pulse 0.4s infinite alternate;
+    }
+
+    .timer-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .timer-btn-sm {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 8px;
+      padding: 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .timer-btn-sm:hover {
+      background: rgba(212, 175, 55, 0.22);
+    }
+
+    /* Challenge Modal Popup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 18, 0.76);
+      backdrop-filter: blur(5px);
+      z-index: 65;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .challenge-card {
+      background: linear-gradient(155deg, #102347 0%, #09152b 100%);
+      border: 2px solid var(--gold-main);
+      border-radius: 24px;
+      padding: 28px 26px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), var(--shadow-gold);
+      animation: fadeUp 0.25s ease;
+    }
+
+    .challenge-emoji {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .challenge-title {
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+    }
+
+    .challenge-text {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.45;
+      color: #fff;
+      margin-bottom: 22px;
+    }
+
+    /* Settings Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 18, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: min(470px, 100vw);
+      height: 100%;
+      background: #0a162d;
+      border-left: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -14px 0 40px rgba(0, 0, 0, 0.6);
+      animation: slideIn 0.25s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-header h2 {
+      font-size: 1.1rem;
+      color: var(--gold-light);
+    }
+
+    .drawer-body {
+      padding: 16px 20px 30px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-section {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 15px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-section h3 {
+      font-size: 0.9rem;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: rgba(6, 14, 29, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .form-textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px dashed rgba(212, 175, 55, 0.55);
+      color: var(--gold-light);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    input[type="file"] { display: none; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .participant-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .participant-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 11px;
+      background: rgba(6, 14, 29, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .participant-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .participant-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border-gold);
+      flex-shrink: 0;
+    }
+
+    .badge-status {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .badge-avail { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .badge-done { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+    .danger-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #102344;
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      z-index: 90;
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="bokeh-layer" id="bokeh-layer"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-wrapper">
+    <header>
+      <div class="brand">
+        <span class="brand-badge">🎁 Selasa, 29 Desember 2026</span>
+        <h1>Tukar Kado · FB Service Team</h1>
+        <p class="subtitle">One Team · One Spirit · Strong Together</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="drumroll-btn" title="Efek Drumroll Menegangkan">
+          🥁 <span>Drumroll</span>
+        </button>
+        <button class="icon-btn" id="timer-toggle-btn" title="Buka/Tutup Timer">
+          ⏱️ <span>Timer</span>
+        </button>
+        <button class="icon-btn" id="sound-toggle" title="Matikan/Nyalakan Suara">
+          🔊 <span>Suara</span>
+        </button>
+        <button class="icon-btn" id="fullscreen-btn" title="Layar Penuh untuk TV/Proyektor">
+          ⛶ <span>Fullscreen</span>
+        </button>
+        <button class="icon-btn" id="open-settings">
+          ⚙️ <span>Atur Peserta</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Area Utama Spin -->
+      <section class="stage-card">
+        <div class="stage-top-bar">
+          <div class="mode-switch" role="tablist">
+            <button class="mode-btn active" id="mode-relay-btn">🔗 Mode Estafet</button>
+            <button class="mode-btn" id="mode-pair-btn">👥 Mode Pasangan</button>
+          </div>
+          <div class="status-pill">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">Siap Memutar</span>
+          </div>
+          <span class="turn-badge" id="turn-badge">Giliran #1</span>
+        </div>
+
+        <div class="spin-arena" id="spin-arena">
+          <!-- Slot 1 (Estafet / Pemberi) -->
+          <div class="slot-unit" id="slot-1-unit">
+            <span class="slot-role" id="slot-1-role" style="display:none;">🎁 Pemberi Kado</span>
+            <div class="photo-frame-outer" id="photo-frame-1">
+              <div class="photo-frame-inner">
+                <img class="stage-img" id="stage-photo-1" src="" alt="Peserta 1" />
+                <div class="empty-stage-msg" id="empty-msg-1" style="display:none;">
+                  Semua peserta sudah terpilih 🎉<br />
+                  Klik <strong>Reset Status Putaran</strong> di menu <em>Atur Peserta</em>.
+                </div>
+              </div>
+            </div>
+            <div class="selected-name-wrap">
+              <span class="selected-label" id="selected-label-1">Peserta Berikutnya</span>
+              <div class="slot-name" id="selected-name-1">—</div>
+            </div>
+          </div>
+
+          <div class="pair-arrow">➔</div>
+
+          <!-- Slot 2 (Hanya tampil di Mode Pasangan) -->
+          <div class="slot-unit" id="slot-2-unit" style="display:none;">
+            <span class="slot-role">🎀 Penerima Kado</span>
+            <div class="photo-frame-outer" id="photo-frame-2">
+              <div class="photo-frame-inner">
+                <img class="stage-img" id="stage-photo-2" src="" alt="Peserta 2" />
+              </div>
+            </div>
+            <div class="selected-name-wrap">
+              <span class="selected-label" id="selected-label-2">Menerima Kado Dari</span>
+              <div class="slot-name" id="selected-name-2">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-primary" id="spin-btn">▶ MULAI SPIN</button>
+        </div>
+
+        <div class="winner-actions" id="winner-actions">
+          <button class="btn-success" id="mark-done-btn">✓ Tandai Selesai & Catat</button>
+          <button class="btn-challenge" id="open-challenge-btn">🎲 Tantangan Seru</button>
+          <button class="btn-outline" id="spin-again-btn">↻ Putar Lagi</button>
+        </div>
+
+        <p class="hint-bar">
+          Tip Host: Tekan <kbd>Spasi</kbd> untuk <strong>Mulai</strong> / <strong>Stop</strong> spin dari keyboard atau presenter.
+        </p>
+      </section>
+
+      <!-- Panel Riwayat & Statistik -->
+      <aside class="side-card">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-total">0</div>
+            <div class="stat-lbl">Total</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-avail">0</div>
+            <div class="stat-lbl">Tersisa</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-done">0</div>
+            <div class="stat-lbl">Selesai</div>
+          </div>
+        </div>
+
+        <div class="side-title">
+          <span>🎁 Riwayat Tukar Kado</span>
+        </div>
+
+        <div class="wa-btn-row">
+          <button class="btn-wa" id="copy-wa-btn">📋 Salin untuk WhatsApp</button>
+          <button class="btn-mini-del" id="clear-history-btn">Reset Riwayat</button>
+        </div>
+
+        <div class="history-list" id="history-list">
+          <div class="empty-history">Belum ada giliran. Klik <strong>MULAI SPIN</strong> untuk memulai acara!</div>
+        </div>
+
+        <div class="side-title" style="font-size:0.82rem;opacity:0.85;margin-top:2px;">
+          <span>✅ Peserta Sudah Selesai</span>
+        </div>
+        <div class="done-strip" id="done-strip">
+          <span style="font-size:0.75rem;color:var(--text-muted);">Belum ada.</span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Floating Timer Widget -->
+  <div class="timer-widget" id="timer-widget">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:0.82rem;font-weight:700;color:var(--gold-light);">⏱️ Timer Buka Kado</span>
+      <button id="timer-close-btn" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;">✕</button>
+    </div>
+    <div class="timer-display" id="timer-display">00:30</div>
+    <div class="timer-presets">
+      <button class="timer-btn-sm" data-sec="15">15 dtk</button>
+      <button class="timer-btn-sm" data-sec="30">30 dtk</button>
+      <button class="timer-btn-sm" data-sec="60">60 dtk</button>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-success" id="timer-start-btn" style="flex:1;padding:7px;font-size:0.82rem;">Mulai</button>
+      <button class="btn-outline" id="timer-reset-btn" style="padding:7px 10px;font-size:0.82rem;">Reset</button>
+    </div>
+  </div>
+
+  <!-- Modal Kartu Tantangan Seru -->
+  <div class="modal-backdrop" id="challenge-modal">
+    <div class="challenge-card">
+      <div class="challenge-emoji">🎉🎲</div>
+      <div class="challenge-title">Tantangan Seru FB Service Team</div>
+      <div class="challenge-text" id="challenge-text">...</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-challenge" id="reroll-challenge-btn">↻ Acak Tantangan Lain</button>
+        <button class="btn-success" id="close-challenge-btn">✓ Siap Jalankan!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Pengaturan -->
+  <div class="drawer-backdrop" id="settings-drawer">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2>⚙️ Pengaturan & Data Peserta</h2>
+        <button class="icon-btn" id="close-settings" style="padding:6px 12px;">✕</button>
+      </div>
+      <div class="drawer-body">
+        <!-- Tambah 1 Peserta -->
+        <div class="panel-section">
+          <h3>➕ Tambah Peserta Satu per Satu</h3>
+          <input type="text" id="input-name" class="form-input" placeholder="Masukkan nama peserta..." />
+          <label class="file-label" for="input-photo">📷 Pilih Foto Peserta (Opsional)</label>
+          <input type="file" id="input-photo" accept="image/*" />
+          <div id="photo-preview-name" style="font-size:0.76rem;color:var(--text-muted);"></div>
+          <button class="btn-success" id="add-participant-btn" style="width:100%;">Simpan Peserta</button>
+        </div>
+
+        <!-- Upload Banyak Foto -->
+        <div class="panel-section">
+          <h3>🗂️ Upload Banyak Foto Sekaligus</h3>
+          <p style="font-size:0.78rem;color:var(--text-muted);">
+            Nama otomatis diambil dari nama file (misal: <em>Budi Santoso.jpg</em>).
+          </p>
+          <label class="file-label" for="input-multi-photos">📤 Pilih Banyak Foto (Multiple Upload)</label>
+          <input type="file" id="input-multi-photos" accept="image/*" multiple />
+        </div>
+
+        <!-- Kartu Tantangan -->
+        <div class="panel-section">
+          <h3>🎲 Pengaturan Kartu Tantangan Seru</h3>
+          <label class="toggle-row">
+            <span>Tampilkan tombol/kartu tantangan</span>
+            <input type="checkbox" id="toggle-challenge-feature" checked style="width:18px;height:18px;accent-color:#d4af37;" />
+          </label>
+          <p style="font-size:0.76rem;color:var(--text-muted);">Satu baris = satu tantangan:</p>
+          <textarea id="challenge-list-input" class="form-textarea"></textarea>
+          <button class="btn-outline" id="save-challenges-btn" style="padding:8px;font-size:0.82rem;">Simpan Daftar Tantangan</button>
+        </div>
+
+        <!-- Kecepatan Spin -->
+        <div class="panel-section">
+          <h3>⚡ Kecepatan Putaran Spin</h3>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-muted);">
+            <span>Cepat</span>
+            <span id="speed-label" style="color:var(--gold-light);font-weight:700;">Cepat (65 ms)</span>
+            <span>Lambat</span>
+          </div>
+          <input type="range" id="speed-range" min="35" max="150" step="5" value="65" style="width:100%;accent-color:#d4af37;" />
+        </div>
+
+        <!-- Backup / Restore JSON -->
+        <div class="panel-section">
+          <h3>💾 Backup & Restore Data (.json)</h3>
+          <div class="danger-row">
+            <button class="btn-outline" id="export-json-btn" style="flex:1;padding:9px;font-size:0.82rem;">⬇ Backup Data</button>
+            <label class="file-label" for="import-json-input" style="flex:1;padding:9px;font-size:0.82rem;">⬆ Restore Data</label>
+            <input type="file" id="import-json-input" accept=".json,application/json" />
+          </div>
+        </div>
+
+        <!-- Daftar Peserta -->
+        <div class="panel-section">
+          <h3>👥 Daftar Peserta (<span id="drawer-count">0</span>)</h3>
+          <div class="participant-list" id="participant-list"></div>
+        </div>
+
+        <!-- Reset -->
+        <div class="panel-section">
+          <h3>🔄 Manajemen Putaran</h3>
+          <div class="danger-row">
+            <button class="btn-outline" id="reset-status-btn" style="flex:1;padding:9px;font-size:0.82rem;">Reset Status Putaran</button>
+            <button class="btn-mini-del" id="reset-all-btn" style="flex:1;padding:9px;font-size:0.82rem;">Reset ke Data Awal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'fb_service_tukar_kado_v2';
+      const HISTORY_KEY = 'fb_service_tukar_kado_history_v2';
+      const CHALLENGE_KEY = 'fb_service_tukar_kado_challenges_v2';
+
+      const DEFAULT_CHALLENGES = [
+        'Kasih gombalan 1 kalimat ke yang dapat kado!',
+        'Foto gaya candid paling heboh bersama partner tukar kado!',
+        'Ceritakan alasan pilih kado ini dalam 5 detik!',
+        'Joget singkat paling seru selama 5 detik!',
+        'Tebak isi kado sebelum dibuka (kalau salah, senyum paling manis ke kamera)!',
+        'Ucapkan 1 harapan terbaik untuk FB Service Team di tahun 2027!',
+        'Peragakan gaya waiter/waitress paling elegan saat menyerahkan kado!'
+      ];
+
+      // State
+      let participants = [];
+      let historyLog = [];
+      let challenges = [...DEFAULT_CHALLENGES];
+      let challengeEnabled = true;
+      let eventMode = 'relay'; // 'relay' | 'pair'
+
+      let isSpinning = false;
+      let isStopping = false;
+      let spinTimer = null;
+      let currentIdx1 = 0;
+      let currentIdx2 = 1;
+      let selectedId1 = null;
+      let selectedId2 = null;
+
+      let soundEnabled = true;
+      let spinIntervalMs = 65;
+      let audioCtx = null;
+      let drumrollInterval = null;
+      let pendingSinglePhotoData = null;
+
+      // Timer state
+      let timerTotalSec = 30;
+      let timerRemaining = 30;
+      let timerInterval = null;
+
+      // DOM
+      const spinArena = document.getElementById('spin-arena');
+      const slot1Role = document.getElementById('slot-1-role');
+      const slot2Unit = document.getElementById('slot-2-unit');
+      const photoFrame1 = document.getElementById('photo-frame-1');
+      const photoFrame2 = document.getElementById('photo-frame-2');
+      const stagePhoto1 = document.getElementById('stage-photo-1');
+      const stagePhoto2 = document.getElementById('stage-photo-2');
+      const emptyMsg1 = document.getElementById('empty-msg-1');
+      const selectedLabel1 = document.getElementById('selected-label-1');
+      const selectedLabel2 = document.getElementById('selected-label-2');
+      const selectedName1 = document.getElementById('selected-name-1');
+      const selectedName2 = document.getElementById('selected-name-2');
+
+      const modeRelayBtn = document.getElementById('mode-relay-btn');
+      const modePairBtn = document.getElementById('mode-pair-btn');
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-text');
+      const turnBadge = document.getElementById('turn-badge');
+      const spinBtn = document.getElementById('spin-btn');
+      const winnerActions = document.getElementById('winner-actions');
+      const markDoneBtn = document.getElementById('mark-done-btn');
+      const openChallengeBtn = document.getElementById('open-challenge-btn');
+      const spinAgainBtn = document.getElementById('spin-again-btn');
+
+      const drumrollBtn = document.getElementById('drumroll-btn');
+      const timerToggleBtn = document.getElementById('timer-toggle-btn');
+      const soundToggle = document.getElementById('sound-toggle');
+      const fullscreenBtn = document.getElementById('fullscreen-btn');
+
+      const statTotal = document.getElementById('stat-total');
+      const statAvail = document.getElementById('stat-avail');
+      const statDone = document.getElementById('stat-done');
+      const historyListEl = document.getElementById('history-list');
+      const doneStrip = document.getElementById('done-strip');
+      const copyWaBtn = document.getElementById('copy-wa-btn');
+      const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+      const timerWidget = document.getElementById('timer-widget');
+      const timerDisplay = document.getElementById('timer-display');
+      const timerStartBtn = document.getElementById('timer-start-btn');
+      const timerResetBtn = document.getElementById('timer-reset-btn');
+      const timerCloseBtn = document.getElementById('timer-close-btn');
+
+      const challengeModal = document.getElementById('challenge-modal');
+      const challengeText = document.getElementById('challenge-text');
+      const rerollChallengeBtn = document.getElementById('reroll-challenge-btn');
+      const closeChallengeBtn = document.getElementById('close-challenge-btn');
+
+      const settingsDrawer = document.getElementById('settings-drawer');
+      const openSettingsBtn = document.getElementById('open-settings');
+      const closeSettingsBtn = document.getElementById('close-settings');
+      const inputName = document.getElementById('input-name');
+      const inputPhoto = document.getElementById('input-photo');
+      const photoPreviewName = document.getElementById('photo-preview-name');
+      const addParticipantBtn = document.getElementById('add-participant-btn');
+      const inputMultiPhotos = document.getElementById('input-multi-photos');
+      const toggleChallengeFeature = document.getElementById('toggle-challenge-feature');
+      const challengeListInput = document.getElementById('challenge-list-input');
+      const saveChallengesBtn = document.getElementById('save-challenges-btn');
+      const speedRange = document.getElementById('speed-range');
+      const speedLabel = document.getElementById('speed-label');
+      const exportJsonBtn = document.getElementById('export-json-btn');
+      const importJsonInput = document.getElementById('import-json-input');
+      const participantListEl = document.getElementById('participant-list');
+      const drawerCount = document.getElementById('drawer-count');
+      const resetStatusBtn = document.getElementById('reset-status-btn');
+      const resetAllBtn = document.getElementById('reset-all-btn');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function initBokeh() {
+        const layer = document.getElementById('bokeh-layer');
+        const colors = ['#ffe79a', '#d4af37', '#38bdf8', '#fde68a'];
+        for (let i = 0; i < 16; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'bokeh';
+          const size = Math.random() * 70 + 24;
+          dot.style.width = size + 'px';
+          dot.style.height = size + 'px';
+          dot.style.left = Math.random() * 100 + '%';
+          dot.style.top = Math.random() * 100 + '%';
+          dot.style.background = colors[i % colors.length];
+          dot.style.animationDuration = (Math.random() * 6 + 6) + 's';
+          dot.style.animationDelay = (Math.random() * 4) + 's';
+          layer.appendChild(dot);
+        }
+      }
+
+      function createAvatarDataUrl(name, bgHex) {
+        const parts = name.trim().split(/\s+/);
+        const initials = (parts[0]?.[0] || '?') + (parts[1]?.[0] || parts[0]?.[1] || '');
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${bgHex}" />
+                <stop offset="100%" stop-color="#0b1730" />
+              </linearGradient>
+            </defs>
+            <rect width="420" height="420" fill="url(#g)" />
+            <circle cx="210" cy="210" r="165" fill="none" stroke="rgba(255,231,154,0.35)" stroke-width="6" />
+            <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle"
+              font-family="Segoe UI, Arial, sans-serif" font-size="140" font-weight="800" fill="#fff6d1">
+              ${initials.toUpperCase()}
+            </text>
+          </svg>
+        `.trim();
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      function getDefaultParticipants() {
+        const seeds = [
+          { name: 'Andi Pratama', color: '#2563eb' },
+          { name: 'Siti Rahma', color: '#db2777' },
+          { name: 'Budi Santoso', color: '#059669' },
+          { name: 'Dewi Lestari', color: '#7c3aed' },
+          { name: 'Rizky Hidayat', color: '#d97706' },
+          { name: 'Nadia Putri', color: '#0891b2' }
+        ];
+        return seeds.map((s, idx) => ({
+          id: 'dummy_' + idx + '_' + Date.now(),
+          name: s.name,
+          photo: createAvatarDataUrl(s.name, s.color),
+          done: false
+        }));
+      }
+
+      function loadData() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          const savedHistory = localStorage.getItem(HISTORY_KEY);
+          const savedChal = localStorage.getItem(CHALLENGE_KEY);
+          participants = saved ? JSON.parse(saved) : getDefaultParticipants();
+          if (!Array.isArray(participants) || participants.length === 0) participants = getDefaultParticipants();
+          historyLog = savedHistory ? JSON.parse(savedHistory) : [];
+          if (!Array.isArray(historyLog)) historyLog = [];
+          if (savedChal) {
+            const parsed = JSON.parse(savedChal);
+            if (Array.isArray(parsed) && parsed.length > 0) challenges = parsed;
+          }
+        } catch (e) {
+          participants = getDefaultParticipants();
+          historyLog = [];
+        }
+        challengeListInput.value = challenges.join('\n');
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(participants));
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLog));
+          localStorage.setItem(CHALLENGE_KEY, JSON.stringify(challenges));
+        } catch (e) {
+          showToast('⚠️ Penyimpanan browser penuh. Gunakan Backup JSON / kurangi ukuran foto.');
+        }
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSize = 460;
+              let w = img.width, h = img.height;
+              if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Audio
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playTickSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(560 + Math.random() * 180, ctx.currentTime);
+        gain.gain.setValueAtTime(0.055, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.05);
+      }
+
+      function playFanfare() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const start = ctx.currentTime + i * 0.095;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.11, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(start); osc.stop(start + 0.48);
+        });
+      }
+
+      function playDing() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.65);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.75);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.78);
+      }
+
+      function toggleDrumroll() {
+        if (drumrollInterval) {
+          clearInterval(drumrollInterval);
+          drumrollInterval = null;
+          drumrollBtn.classList.remove('drum-active');
+          return;
+        }
+        const ctx = ensureAudio();
+        if (!ctx) {
+          showToast('Aktifkan suara terlebih dahulu!');
+          return;
+        }
+        drumrollBtn.classList.add('drum-active');
+        drumrollInterval = setInterval(() => {
+          if (!soundEnabled) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(110 + Math.random() * 45, ctx.currentTime);
+          gain.gain.setValueAtTime(0.05, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.05);
+        }, 72);
+      }
+
+      function stopDrumroll() {
+        if (drumrollInterval) {
+          clearInterval(drumrollInterval);
+          drumrollInterval = null;
+          drumrollBtn.classList.remove('drum-active');
+        }
+      }
+
+      // Confetti
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const cCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        const colors = ['#ffe79a', '#d4af37', '#ffffff', '#38bdf8', '#34d399', '#fb7185'];
+        confettiPieces = [];
+        for (let i = 0; i < 130; i++) {
+          confettiPieces.push({
+            x: confettiCanvas.width * 0.5 + (Math.random() - 0.5) * 200,
+            y: confettiCanvas.height * 0.35,
+            vx: (Math.random() - 0.5) * 15,
+            vy: -Math.random() * 12 - 4,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vr: (Math.random() - 0.5) * 12,
+            life: 140 + Math.random() * 40
+          });
+        }
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces = confettiPieces.filter(p => p.life > 0);
+        for (const p of confettiPieces) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vr; p.life -= 1;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          cCtx.globalAlpha = Math.max(0, Math.min(1, p.life / 40));
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          cCtx.restore();
+        }
+        if (confettiPieces.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
+      }
+
+      function getAvailable() {
+        return participants.filter(p => !p.done);
+      }
+
+      function setMode(mode) {
+        if (isSpinning) return;
+        eventMode = mode;
+        modeRelayBtn.classList.toggle('active', mode === 'relay');
+        modePairBtn.classList.toggle('active', mode === 'pair');
+        const isPair = mode === 'pair';
+        spinArena.classList.toggle('is-pair', isPair);
+        slot1Role.style.display = isPair ? 'inline-block' : 'none';
+        slot2Unit.style.display = isPair ? 'flex' : 'none';
+        selectedId1 = null;
+        selectedId2 = null;
+        photoFrame1.classList.remove('is-winner');
+        photoFrame2.classList.remove('is-winner');
+        winnerActions.classList.remove('show');
+        renderStatsAndStage();
+      }
+
+      function renderStatsAndStage() {
+        const avail = getAvailable();
+        const doneList = participants.filter(p => p.done);
+        statTotal.textContent = participants.length;
+        statAvail.textContent = avail.length;
+        statDone.textContent = doneList.length;
+        drawerCount.textContent = participants.length;
+        turnBadge.textContent = `Giliran #${historyLog.length + 1}`;
+        openChallengeBtn.style.display = challengeEnabled ? 'inline-block' : 'none';
+
+        const minNeeded = eventMode === 'pair' ? 2 : 1;
+        if (avail.length < minNeeded) {
+          if (avail.length === 0) {
+            stagePhoto1.style.display = 'none';
+            emptyMsg1.style.display = 'block';
+            selectedName1.textContent = 'Acara Selesai!';
+            selectedLabel1.textContent = 'Semua Peserta Sudah Terpilih';
+          } else {
+            stagePhoto1.style.display = 'block';
+            emptyMsg1.style.display = 'none';
+            stagePhoto1.src = avail[0].photo;
+            selectedName1.textContent = avail[0].name;
+            selectedLabel1.textContent = 'Tersisa 1 Peserta (Gunakan Mode Estafet)';
+          }
+          spinBtn.disabled = true;
+        } else {
+          stagePhoto1.style.display = 'block';
+          emptyMsg1.style.display = 'none';
+          spinBtn.disabled = false;
+          if (!isSpinning && !selectedId1) {
+            stagePhoto1.src = avail[0].photo;
+            selectedName1.textContent = 'Siap Diputar';
+            selectedLabel1.textContent = `Tersisa: ${avail.length} Peserta`;
+            if (eventMode === 'pair' && avail[1]) {
+              stagePhoto2.src = avail[1].photo;
+              selectedName2.textContent = 'Siap Diputar';
+              selectedLabel2.textContent = `Calon Penerima`;
+            }
+          }
+        }
+        renderHistory();
+        renderDoneStrip(doneList);
+        renderParticipantList();
+      }
+
+      function renderHistory() {
+        if (historyLog.length === 0) {
+          historyListEl.innerHTML = '<div class="empty-history">Belum ada giliran. Klik <strong>MULAI SPIN</strong> untuk memulai acara!</div>';
+          return;
+        }
+        historyListEl.innerHTML = historyLog.map((item, idx) => {
+          if (item.type === 'pair') {
+            return `
+              <div class="history-item">
+                <div class="history-num">${idx + 1}</div>
+                <img class="history-avatar" src="${item.giverPhoto}" alt="${item.giverName}" />
+                <div class="history-info">
+                  <span class="history-name">${item.giverName} ➔ ${item.receiverName}</span>
+                  <span class="history-flow">👥 Pasangan Tukar Kado</span>
+                </div>
+              </div>
+            `;
+          }
+          const prev = idx > 0 ? (historyLog[idx - 1].name || historyLog[idx - 1].receiverName) : null;
+          return `
+            <div class="history-item">
+              <div class="history-num">${idx + 1}</div>
+              <img class="history-avatar" src="${item.photo}" alt="${item.name}" />
+              <div class="history-info">
+                <span class="history-name">${item.name}</span>
+                <span class="history-flow">${prev ? '🔄 Tukar dari: ' + prev : '🎁 Giliran Pertama'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderDoneStrip(doneList) {
+        if (doneList.length === 0) {
+          doneStrip.innerHTML = '<span style="font-size:0.75rem;color:var(--text-muted);">Belum ada peserta selesai.</span>';
+          return;
+        }
+        doneStrip.innerHTML = doneList.map(p => `
+          <span class="done-chip">
+            <img src="${p.photo}" alt="${p.name}" />
+            ${p.name}
+          </span>
+        `).join('');
+      }
+
+      function renderParticipantList() {
+        if (participants.length === 0) {
+          participantListEl.innerHTML = '<div style="font-size:0.84rem;color:var(--text-muted);text-align:center;">Belum ada peserta.</div>';
+          return;
+        }
+        participantListEl.innerHTML = participants.map(p => `
+          <div class="participant-item">
+            <div class="participant-left">
+              <img class="participant-thumb" src="${p.photo}" alt="${p.name}" />
+              <div style="min-width:0;">
+                <div style="font-size:0.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+                <span class="badge-status ${p.done ? 'badge-done' : 'badge-avail'}">
+                  ${p.done ? 'Selesai' : 'Tersedia'}
+                </span>
+              </div>
+            </div>
+            <button class="btn-mini-del" data-del-id="${p.id}">Hapus</button>
+          </div>
+        `).join('');
+
+        participantListEl.querySelectorAll('[data-del-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-id');
+            participants = participants.filter(p => p.id !== id);
+            saveData();
+            renderStatsAndStage();
+            showToast('Peserta dihapus.');
+          });
+        });
+      }
+
+      // Spin Logic
+      function showSlot(imgEl, nameEl, p, blur) {
+        imgEl.src = p.photo;
+        imgEl.classList.toggle('blur-fast', blur);
+        nameEl.textContent = p.name;
+      }
+
+      function startSpin() {
+        const avail = getAvailable();
+        const minNeeded = eventMode === 'pair' ? 2 : 1;
+        if (avail.length < minNeeded || isSpinning) return;
+
+        isSpinning = true;
+        isStopping = false;
+        selectedId1 = null;
+        selectedId2 = null;
+        winnerActions.classList.remove('show');
+        photoFrame1.classList.remove('is-winner');
+        photoFrame2.classList.remove('is-winner');
+        photoFrame1.classList.add('is-spinning');
+        if (eventMode === 'pair') photoFrame2.classList.add('is-spinning');
+        statusDot.className = 'status-dot spinning';
+        statusText.textContent = 'Mengacak Foto Peserta...';
+        selectedLabel1.textContent = eventMode === 'pair' ? 'Mengacak Pemberi...' : 'Siapa yang Beruntung?';
+        selectedLabel2.textContent = 'Mengacak Penerima...';
+
+        spinBtn.textContent = '⏹ STOP';
+        spinBtn.classList.add('btn-stop');
+        spinBtn.disabled = false;
+
+        const loop = () => {
+          const list = getAvailable();
+          if (eventMode === 'pair' && list.length >= 2) {
+            currentIdx1 = Math.floor(Math.random() * list.length);
+            do {
+              currentIdx2 = Math.floor(Math.random() * list.length);
+            } while (currentIdx2 === currentIdx1);
+            showSlot(stagePhoto1, selectedName1, list[currentIdx1], true);
+            showSlot(stagePhoto2, selectedName2, list[currentIdx2], true);
+          } else {
+            if (list.length > 1) {
+              let next;
+              do { next = Math.floor(Math.random() * list.length); } while (next === currentIdx1);
+              currentIdx1 = next;
+            } else currentIdx1 = 0;
+            showSlot(stagePhoto1, selectedName1, list[currentIdx1], true);
+          }
+          playTickSound();
+          spinTimer = setTimeout(loop, spinIntervalMs);
+        };
+        loop();
+      }
+
+      function stopSpin() {
+        if (!isSpinning || isStopping) return;
+        isStopping = true;
+        clearTimeout(spinTimer);
+        stopDrumroll();
+        spinBtn.disabled = true;
+        spinBtn.textContent = 'Memperlambat...';
+        statusText.textContent = 'Melambat... Siap Berhenti!';
+
+        const avail = getAvailable();
+        let delay = spinIntervalMs;
+        let steps = 0;
+        const maxSteps = 12;
+
+        const decelerate = () => {
+          if (eventMode === 'pair' && avail.length >= 2) {
+            currentIdx1 = (currentIdx1 + 1) % avail.length;
+            currentIdx2 = (currentIdx1 + 1 + Math.floor(steps / 2)) % avail.length;
+            if (currentIdx2 === currentIdx1) currentIdx2 = (currentIdx1 + 1) % avail.length;
+            showSlot(stagePhoto1, selectedName1, avail[currentIdx1], delay < 180);
+            showSlot(stagePhoto2, selectedName2, avail[currentIdx2], delay < 180);
+          } else {
+            currentIdx1 = avail.length > 1 ? (currentIdx1 + 1) % avail.length : 0;
+            showSlot(stagePhoto1, selectedName1, avail[currentIdx1], delay < 180);
+          }
+          playTickSound();
+          steps++;
+          delay = Math.round(delay * 1.24 + 14);
+          if (steps < maxSteps) {
+            spinTimer = setTimeout(decelerate, delay);
+          } else {
+            finishSpin(avail[currentIdx1], eventMode === 'pair' ? avail[currentIdx2] : null);
+          }
+        };
+        decelerate();
+      }
+
+      function finishSpin(w1, w2) {
+        isSpinning = false;
+        isStopping = false;
+        selectedId1 = w1.id;
+        selectedId2 = w2 ? w2.id : null;
+        stagePhoto1.classList.remove('blur-fast');
+        stagePhoto2.classList.remove('blur-fast');
+        photoFrame1.classList.remove('is-spinning');
+        photoFrame2.classList.remove('is-spinning');
+        photoFrame1.classList.add('is-winner');
+        if (w2) photoFrame2.classList.add('is-winner');
+
+        statusDot.className = 'status-dot winner';
+        statusText.textContent = w2 ? '🎉 Pasangan Terpilih!' : '🎉 Peserta Terpilih!';
+        selectedLabel1.textContent = w2 ? 'Memberi Kado' : 'Selamat Kepada';
+        selectedName1.textContent = w1.name;
+        if (w2) {
+          selectedLabel2.textContent = 'Menerima Kado';
+          selectedName2.textContent = w2.name;
+        }
+
+        spinBtn.textContent = '▶ MULAI SPIN';
+        spinBtn.classList.remove('btn-stop');
+        spinBtn.disabled = false;
+        winnerActions.classList.add('show');
+
+        playFanfare();
+        launchConfetti();
+      }
+
+      // Challenge modal
+      function showRandomChallenge() {
+        if (challenges.length === 0) return;
+        const pick = challenges[Math.floor(Math.random() * challenges.length)];
+        challengeText.textContent = pick;
+        challengeModal.classList.add('open');
+      }
+
+      // Timer Logic
+      function updateTimerUI() {
+        const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+        const s = String(timerRemaining % 60).padStart(2, '0');
+        timerDisplay.textContent = `${m}:${s}`;
+        timerDisplay.classList.toggle('urgent', timerRemaining <= 5 && timerRemaining > 0);
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStartBtn.textContent = 'Mulai';
+      }
+
+      // Events
+      modeRelayBtn.addEventListener('click', () => setMode('relay'));
+      modePairBtn.addEventListener('click', () => setMode('pair'));
+
+      spinBtn.addEventListener('click', () => {
+        if (!isSpinning) startSpin();
+        else stopSpin();
+      });
+
+      markDoneBtn.addEventListener('click', () => {
+        if (!selectedId1) return;
+        const p1 = participants.find(x => x.id === selectedId1);
+        const p2 = selectedId2 ? participants.find(x => x.id === selectedId2) : null;
+        if (eventMode === 'pair' && p1 && p2) {
+          p1.done = true;
+          p2.done = true;
+          historyLog.push({
+            type: 'pair',
+            giverName: p1.name,
+            giverPhoto: p1.photo,
+            receiverName: p2.name,
+            receiverPhoto: p2.photo
+          });
+          showToast(`✓ ${p1.name} ➔ ${p2.name} dicatat!`);
+        } else if (p1) {
+          p1.done = true;
+          historyLog.push({ type: 'relay', id: p1.id, name: p1.name, photo: p1.photo });
+          showToast(`✓ ${p1.name} ditandai selesai!`);
+        }
+        selectedId1 = null;
+        selectedId2 = null;
+        photoFrame1.classList.remove('is-winner');
+        photoFrame2.classList.remove('is-winner');
+        winnerActions.classList.remove('show');
+        statusDot.className = 'status-dot';
+        statusText.textContent = 'Siap Memutar';
+        saveData();
+        renderStatsAndStage();
+      });
+
+      spinAgainBtn.addEventListener('click', () => {
+        selectedId1 = null;
+        selectedId2 = null;
+        photoFrame1.classList.remove('is-winner');
+        photoFrame2.classList.remove('is-winner');
+        winnerActions.classList.remove('show');
+        startSpin();
+      });
+
+      openChallengeBtn.addEventListener('click', showRandomChallenge);
+      rerollChallengeBtn.addEventListener('click', showRandomChallenge);
+      closeChallengeBtn.addEventListener('click', () => challengeModal.classList.remove('open'));
+      challengeModal.addEventListener('click', (e) => {
+        if (e.target === challengeModal) challengeModal.classList.remove('open');
+      });
+
+      drumrollBtn.addEventListener('click', toggleDrumroll);
+
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (!soundEnabled) stopDrumroll();
+        soundToggle.classList.toggle('active-muted', !soundEnabled);
+        soundToggle.innerHTML = soundEnabled ? '🔊 <span>Suara</span>' : '🔇 <span>Mati</span>';
+      });
+
+      fullscreenBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      // Timer Events
+      timerToggleBtn.addEventListener('click', () => timerWidget.classList.toggle('open'));
+      timerCloseBtn.addEventListener('click', () => timerWidget.classList.remove('open'));
+      timerWidget.querySelectorAll('[data-sec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopTimer();
+          timerTotalSec = Number(btn.getAttribute('data-sec'));
+          timerRemaining = timerTotalSec;
+          updateTimerUI();
+        });
+      });
+      timerStartBtn.addEventListener('click', () => {
+        if (timerInterval) {
+          stopTimer();
+          return;
+        }
+        if (timerRemaining <= 0) timerRemaining = timerTotalSec;
+        timerStartBtn.textContent = 'Jeda';
+        timerInterval = setInterval(() => {
+          timerRemaining--;
+          updateTimerUI();
+          if (timerRemaining <= 0) {
+            stopTimer();
+            playDing();
+            showToast('⏰ Waktu habis!');
+          }
+        }, 1000);
+      });
+      timerResetBtn.addEventListener('click', () => {
+        stopTimer();
+        timerRemaining = timerTotalSec;
+        updateTimerUI();
+      });
+
+      // Keyboard Space
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && !settingsDrawer.classList.contains('open')) {
+          e.preventDefault();
+          if (!spinBtn.disabled) {
+            if (!isSpinning) startSpin();
+            else stopSpin();
+          }
+        }
+      });
+
+      // Copy WhatsApp
+      copyWaBtn.addEventListener('click', () => {
+        if (historyLog.length === 0) {
+          showToast('Belum ada riwayat untuk disalin!');
+          return;
+        }
+        let text = '🎁 *Hasil Tukar Kado · FB Service Team*\n📅 Selasa, 29 Desember 2026\n\n';
+        historyLog.forEach((item, i) => {
+          if (item.type === 'pair') {
+            text += `${i + 1}. ${item.giverName} ➔ ${item.receiverName}\n`;
+          } else {
+            const prev = i > 0 ? (historyLog[i - 1].name || historyLog[i - 1].receiverName) : 'Pembuka';
+            text += `${i + 1}. ${item.name} (${i === 0 ? 'Giliran Pertama' : 'dari ' + prev})\n`;
+          }
+        });
+        text += '\n_One Team · One Spirit · Strong Together_';
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('✓ Teks WhatsApp disalin!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('✓ Teks WhatsApp disalin!');
+      }
+
+      clearHistoryBtn.addEventListener('click', () => {
+        if (historyLog.length === 0) return;
+        if (confirm('Yakin ingin menghapus riwayat giliran tukar kado?')) {
+          historyLog = [];
+          saveData();
+          renderStatsAndStage();
+          showToast('Riwayat dibersihkan.');
+        }
+      });
+
+      // Settings Drawer
+      openSettingsBtn.addEventListener('click', () => settingsDrawer.classList.add('open'));
+      closeSettingsBtn.addEventListener('click', () => settingsDrawer.classList.remove('open'));
+      settingsDrawer.addEventListener('click', (e) => {
+        if (e.target === settingsDrawer) settingsDrawer.classList.remove('open');
+      });
+
+      inputPhoto.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          pendingSinglePhotoData = await compressImageFile(file);
+          photoPreviewName.textContent = '✓ Foto siap: ' + file.name;
+        } catch (err) {
+          showToast('Gagal memproses foto.');
+        }
+      });
+
+      addParticipantBtn.addEventListener('click', () => {
+        const name = inputName.value.trim();
+        if (!name) return showToast('Masukkan nama peserta!');
+        const colors = ['#2563eb', '#db2777', '#059669', '#7c3aed', '#d97706', '#0891b2'];
+        const photo = pendingSinglePhotoData || createAvatarDataUrl(name, colors[participants.length % colors.length]);
+        participants.push({
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name, photo, done: false
+        });
+        inputName.value = '';
+        inputPhoto.value = '';
+        pendingSinglePhotoData = null;
+        photoPreviewName.textContent = '';
+        saveData();
+        renderStatsAndStage();
+        showToast(`✓ ${name} ditambahkan!`);
+      });
+
+      inputMultiPhotos.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+        let added = 0;
+        for (const file of files) {
+          try {
+            const compressed = await compressImageFile(file);
+            const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+            participants.push({
+              id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              name: cleanName || 'Peserta',
+              photo: compressed,
+              done: false
+            });
+            added++;
+          } catch (err) {}
+        }
+        inputMultiPhotos.value = '';
+        saveData();
+        renderStatsAndStage();
+        showToast(`✓ ${added} peserta berhasil ditambahkan!`);
+      });
+
+      toggleChallengeFeature.addEventListener('change', (e) => {
+        challengeEnabled = e.target.checked;
+        renderStatsAndStage();
+      });
+
+      saveChallengesBtn.addEventListener('click', () => {
+        const lines = challengeListInput.value.split('\n').map(s => s.trim()).filter(Boolean);
+        challenges = lines.length > 0 ? lines : [...DEFAULT_CHALLENGES];
+        saveData();
+        showToast(`✓ ${challenges.length} tantangan disimpan!`);
+      });
+
+      speedRange.addEventListener('input', (e) => {
+        spinIntervalMs = Number(e.target.value);
+        const label = spinIntervalMs <= 50 ? 'Sangat Cepat' : spinIntervalMs <= 80 ? 'Cepat' : spinIntervalMs <= 115 ? 'Sedang' : 'Lambat';
+        speedLabel.textContent = `${label} (${spinIntervalMs} ms)`;
+      });
+
+      // Backup / Restore JSON
+      exportJsonBtn.addEventListener('click', () => {
+        const payload = { participants, historyLog, challenges, exportedAt: new Date().toISOString() };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'backup-tukar-kado-fb-service.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('✓ File backup JSON diunduh!');
+      });
+
+      importJsonInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (Array.isArray(data.participants)) {
+              participants = data.participants;
+              historyLog = Array.isArray(data.historyLog) ? data.historyLog : [];
+              if (Array.isArray(data.challenges) && data.challenges.length > 0) {
+                challenges = data.challenges;
+                challengeListInput.value = challenges.join('\n');
+              }
+              saveData();
+              renderStatsAndStage();
+              showToast('✓ Data berhasil direstore!');
+            } else {
+              showToast('Format JSON tidak sesuai.');
+            }
+          } catch (err) {
+            showToast('Gagal membaca file JSON.');
+          }
+        };
+        reader.readAsText(file);
+        importJsonInput.value = '';
+      });
+
+      resetStatusBtn.addEventListener('click', () => {
+        if (!confirm('Reset semua peserta kembali menjadi "Tersedia" dan hapus riwayat?')) return;
+        participants.forEach(p => { p.done = false; });
+        historyLog = [];
+        selectedId1 = null;
+        selectedId2 = null;
+        photoFrame1.classList.remove('is-winner');
+        photoFrame2.classList.remove('is-winner');
+        winnerActions.classList.remove('show');
+        saveData();
+        renderStatsAndStage();
+        showToast('✓ Status putaran direset!');
+      });
+
+      resetAllBtn.addEventListener('click', () => {
+        if (!confirm('Kembalikan ke 6 peserta awal? Semua foto yang sudah diunggah akan terganti.')) return;
+        participants = getDefaultParticipants();
+        historyLog = [];
+        challenges = [...DEFAULT_CHALLENGES];
+        challengeListInput.value = challenges.join('\n');
+        selectedId1 = null;
+        selectedId2 = null;
+        saveData();
+        renderStatsAndStage();
+        showToast('✓ Dikembalikan ke data awal.');
+      });
+
+      // Init
+      initBokeh();
+      loadData();
+      updateTimerUI();
+      renderStatsAndStage();
+    })();
+  </script>
+</body>
+</html>
