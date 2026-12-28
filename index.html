@@ -20,6 +20,7 @@
       --border-soft: #dbe6ef;
 
       --accent-gold: #eab308;
+      --accent-gold-bg: #fefce8;
       --accent-blue: #0284c7;
       --accent-blue-bg: #f0f9ff;
       --accent-green: #10b981;
@@ -31,6 +32,7 @@
       --shadow-md: 0 8px 24px rgba(0, 59, 94, 0.09);
       --shadow-lg: 0 18px 44px rgba(0, 59, 94, 0.14);
       --radius-lg: 18px;
+      --radius-md: 12px;
       --radius-pill: 999px;
     }
 
@@ -105,7 +107,10 @@
       flex-shrink: 0;
     }
 
-    .logo-text { line-height: 1.1; }
+    .logo-text {
+      line-height: 1.1;
+    }
+
     .logo-text strong {
       display: block;
       font-size: 0.92rem;
@@ -113,6 +118,7 @@
       color: #0f172a;
       font-weight: 800;
     }
+
     .logo-text span {
       display: block;
       font-size: 0.62rem;
@@ -134,25 +140,28 @@
       line-height: 1.15;
     }
 
-    .header-subtitle {
-      font-size: 0.78rem;
-      color: #e0f2fe;
-      font-weight: 600;
-    }
-
     .header-meta {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: #dbeafe;
-      margin-top: 2px;
     }
 
-    .save-pill {
-      background: rgba(16, 185, 129, 0.24);
-      border: 1px solid rgba(52, 211, 153, 0.6);
+    .event-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+    }
+
+    .live-pill {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.55);
       color: #ecfdf5;
       padding: 2px 10px;
       border-radius: var(--radius-pill);
@@ -162,11 +171,18 @@
       gap: 6px;
     }
 
-    .save-dot {
-      width: 7px;
-      height: 7px;
+    .live-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+      animation: blink 1.2s infinite alternate;
+    }
+
+    @keyframes blink {
+      from { opacity: 0.5; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1.15); }
     }
 
     .clock-pill {
@@ -197,24 +213,39 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.16s ease;
+      transition: all 0.18s ease;
     }
 
-    .h-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .h-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
     .h-btn.white {
       background: #ffffff;
       color: var(--navy-header);
       border-color: #ffffff;
     }
-    .h-btn.white:hover { background: #f0f9ff; }
+
+    .h-btn.white:hover {
+      background: #f0f9ff;
+    }
+
     .h-btn.active-drum {
       background: #eab308;
       color: #0f172a;
       border-color: #fde047;
+      animation: pulseScale 0.35s infinite alternate;
     }
+
     .h-btn.muted {
       background: rgba(225, 29, 72, 0.32);
       border-color: rgba(253, 164, 175, 0.65);
+    }
+
+    @keyframes pulseScale {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
     }
 
     /* ============ CONTAINER ============ */
@@ -260,7 +291,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: all 0.18s ease;
     }
 
     .tab-btn:hover {
@@ -273,6 +304,7 @@
       background: var(--navy-header);
       color: #ffffff;
       border-color: var(--navy-header);
+      box-shadow: 0 3px 10px rgba(0, 79, 124, 0.24);
     }
 
     .tab-badge {
@@ -307,22 +339,29 @@
       font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
 
     .mode-btn.active {
       background: var(--accent-blue);
       color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
     }
 
-    /* ============ SUMMARY KPI CARDS (4PX TOP ACCENT) ============ */
+    /* ============ SUMMARY KPI CARDS (TOP BORDER 4PX) ============ */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 14px;
     }
 
-    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
 
     .kpi-card {
       background: var(--card-bg);
@@ -394,7 +433,9 @@
       align-items: start;
     }
 
-    @media (max-width: 1120px) { .stage-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 1120px) {
+      .stage-layout { grid-template-columns: 1fr; }
+    }
 
     .card-panel {
       background: var(--card-bg);
@@ -435,16 +476,16 @@
     }
 
     .stage-body {
-      padding: 24px;
+      padding: 24px 24px 26px;
       display: flex;
       flex-direction: column;
       align-items: center;
       background:
-        radial-gradient(circle at 50% 0%, rgba(2, 132, 199, 0.05), transparent 60%),
+        radial-gradient(circle at 50% 0%, rgba(2, 132, 199, 0.06), transparent 60%),
         #ffffff;
     }
 
-    /* ZERO LAYOUT SHIFT SPIN ARENA */
+    /* Spin Arena */
     .spin-arena {
       display: flex;
       align-items: center;
@@ -462,37 +503,34 @@
     }
 
     .slot-role {
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--navy-header);
       background: #e0f2fe;
       border: 1px solid #bae6fd;
-      padding: 4px 16px;
+      padding: 5px 16px;
       border-radius: var(--radius-pill);
-      margin-bottom: 10px;
-      height: 28px;
-      display: inline-flex;
-      align-items: center;
+      margin-bottom: 12px;
     }
 
     .pair-arrow {
       display: none;
-      font-size: 2.6rem;
+      font-size: 2.8rem;
       color: var(--accent-blue);
       font-weight: 900;
     }
 
-    .spin-arena.is-pair .pair-arrow { display: block; }
+    .spin-arena.is-pair .pair-arrow {
+      display: block;
+    }
 
-    /* FIXED FRAME DIMENSIONS (ANTI-GOYANG) */
     .photo-frame {
       position: relative;
-      width: 390px;
-      height: 400px;
-      max-width: 82vw;
-      border-radius: 24px;
+      width: min(390px, 76vw);
+      height: min(410px, 78vw);
+      border-radius: 26px;
       padding: 8px;
       background: linear-gradient(145deg, #004f7c 0%, #0284c7 45%, #eab308 100%);
       box-shadow: var(--shadow-lg);
@@ -500,91 +538,94 @@
     }
 
     .spin-arena.is-pair .photo-frame {
-      width: 300px;
-      height: 320px;
-    }
-
-    @media (max-width: 480px) {
-      .photo-frame { width: 310px; height: 320px; }
-      .spin-arena.is-pair .photo-frame { width: 260px; height: 270px; }
+      width: min(310px, 40vw);
+      height: min(330px, 42vw);
+      min-width: 220px;
+      min-height: 240px;
     }
 
     .photo-frame.is-spinning {
-      box-shadow: 0 0 0 6px rgba(2, 132, 199, 0.2), 0 18px 44px rgba(0, 79, 124, 0.24);
+      box-shadow: 0 0 0 8px rgba(2, 132, 199, 0.2), 0 20px 50px rgba(0, 79, 124, 0.28);
     }
 
     .photo-frame.is-winner {
-      background: linear-gradient(145deg, #10b981 0%, #059669 45%, #eab308 100%);
-      box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.24), 0 18px 44px rgba(16, 185, 129, 0.24);
+      background: linear-gradient(145deg, #10b981 0%, #059669 40%, #eab308 100%);
+      box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.24), 0 24px 60px rgba(16, 185, 129, 0.28);
     }
 
     .photo-inner {
       width: 100%;
       height: 100%;
-      border-radius: 17px;
+      border-radius: 19px;
       overflow: hidden;
-      background: #e9f1f7;
+      background: radial-gradient(circle at center, #f4f9fc 0%, #e1edf5 100%);
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* FULL PHOTO VISIBLE HEAD-TO-TOE */
     .stage-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       object-position: center;
       display: block;
-      transition: filter 0.3s ease;
     }
 
-    .stage-img.is-standby {
-      filter: grayscale(100%) opacity(0.75);
-    }
-
-    .photo-frame.is-standby {
-      background: linear-gradient(145deg, #64748b 0%, #94a3b8 50%, #475569 100%);
-      box-shadow: var(--shadow-md);
+    .stage-img.blur-fast {
+      filter: blur(1.4px) saturate(1.1);
     }
 
     .empty-stage-box {
-      padding: 24px;
+      padding: 28px;
       text-align: center;
       color: var(--navy-header);
     }
 
-    .empty-stage-box .big-emoji { font-size: 3rem; margin-bottom: 8px; }
-    .empty-stage-box h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; }
-    .empty-stage-box p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; }
+    .empty-stage-box .big-emoji {
+      font-size: 3.5rem;
+      margin-bottom: 10px;
+    }
+
+    .empty-stage-box h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .empty-stage-box p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
 
     .winner-ribbon {
       position: absolute;
-      top: 12px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
       background: #10b981;
       color: #ffffff;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 4px 14px;
+      padding: 5px 16px;
       border-radius: var(--radius-pill);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
       display: none;
       white-space: nowrap;
     }
 
-    .photo-frame.is-winner .winner-ribbon { display: block; }
+    .photo-frame.is-winner .winner-ribbon {
+      display: block;
+    }
 
-    /* FIXED SINGLE-LINE NAME PLATE (ZERO LAYOUT SHIFT) */
     .name-plate {
       margin-top: 14px;
-      width: 390px;
-      max-width: 82vw;
-      height: 66px;
+      width: min(390px, 76vw);
+      height: 68px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -592,7 +633,10 @@
       overflow: hidden;
     }
 
-    .spin-arena.is-pair .name-plate { width: 300px; }
+    .spin-arena.is-pair .name-plate {
+      width: min(310px, 40vw);
+      min-width: 220px;
+    }
 
     .name-sub {
       font-size: 0.78rem;
@@ -604,17 +648,15 @@
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
-      height: 20px;
-      line-height: 20px;
+      line-height: 1.3;
     }
 
     .name-big {
-      font-size: 1.85rem;
+      font-size: clamp(1.35rem, 2.5vw, 2.15rem);
       font-weight: 800;
       color: var(--text-main);
       letter-spacing: -0.02em;
-      height: 44px;
-      line-height: 44px;
+      line-height: 1.2;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -622,65 +664,77 @@
       text-align: center;
     }
 
-    /* CONTROLS ROW (FIXED HEIGHT SO BUTTON NEVER JUMPS) */
+    /* Controls Bar */
     .controls-row {
-      margin-top: 16px;
+      margin-top: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
       width: 100%;
     }
 
     .btn-spin {
       border: none;
       border-radius: 14px;
-      padding: 0 42px;
-      height: 60px;
-      font-size: 1.2rem;
+      padding: 16px 46px;
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: 0.04em;
       cursor: pointer;
       color: #ffffff;
       background: linear-gradient(135deg, #004f7c 0%, #0284c7 100%);
-      box-shadow: 0 8px 20px rgba(0, 79, 124, 0.25);
-      min-width: 248px;
+      box-shadow: 0 10px 24px rgba(0, 79, 124, 0.28);
+      transition: all 0.16s ease;
+      min-width: 240px;
     }
 
-    .btn-spin:hover:not(:disabled) { filter: brightness(1.06); }
-    .btn-spin:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-spin:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .btn-spin:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .btn-spin.btn-stop {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
-      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.26);
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.3);
     }
 
-    /* FIXED SPACE FOR WINNER ACTIONS SO STAGE NEVER SHIFTS */
     .winner-actions {
       margin-top: 14px;
-      min-height: 46px;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       gap: 10px;
       flex-wrap: wrap;
-      visibility: hidden;
-      opacity: 0;
     }
 
     .winner-actions.show {
-      visibility: visible;
-      opacity: 1;
+      display: flex;
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .btn-action {
-      border-radius: 11px;
-      padding: 10px 16px;
-      font-size: 0.88rem;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: all 0.16s ease;
     }
 
     .btn-green { background: var(--accent-green); color: #fff; }
@@ -692,9 +746,9 @@
     .btn-rose-outline { background: var(--accent-rose-bg); color: var(--accent-rose); border-color: #fecdd3; }
     .btn-rose-outline:hover { background: #ffe4e6; }
 
-    /* TIMER STRIP */
+    /* Pill Timer Strip di Stage */
     .stage-tools-strip {
-      margin-top: 14px;
+      margin-top: 18px;
       width: 100%;
       padding-top: 14px;
       border-top: 1px dashed var(--border-soft);
@@ -716,14 +770,17 @@
     }
 
     .timer-readout {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--navy-header);
-      min-width: 54px;
+      min-width: 56px;
     }
 
-    .timer-readout.urgent { color: var(--accent-rose); }
+    .timer-readout.urgent {
+      color: var(--accent-rose);
+      animation: blink 0.4s infinite alternate;
+    }
 
     .t-chip {
       border: 1px solid var(--border-soft);
@@ -739,29 +796,12 @@
     .t-chip:hover { background: #e0f2fe; color: var(--navy-header); }
     .t-chip.primary { background: var(--navy-header); color: #fff; border-color: var(--navy-header); }
 
-    .auto-standby-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--navy-header);
-      background: #e0f2fe;
-      border: 1px solid #bae6fd;
-      padding: 5px 12px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      user-select: none;
+    .kbd-hint {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      font-weight: 600;
     }
 
-    .auto-standby-label input {
-      accent-color: var(--navy-header);
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
-    }
-
-    .kbd-hint { font-size: 0.82rem; color: var(--text-light); font-weight: 600; }
     kbd {
       background: #e2e8f0;
       color: #0f172a;
@@ -780,8 +820,18 @@
       gap: 12px;
     }
 
-    .side-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .side-btn-row .btn-action { flex: 1; justify-content: center; padding: 9px 10px; font-size: 0.8rem; }
+    .side-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .side-btn-row .btn-action {
+      flex: 1;
+      justify-content: center;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+    }
 
     .history-list {
       display: flex;
@@ -821,13 +871,17 @@
       width: 40px;
       height: 40px;
       border-radius: 10px;
-      object-fit: contain;
-      background: #e9f1f7;
-      border: 1px solid #cbd5e1;
+      object-fit: cover;
+      object-position: top;
+      border: 2px solid #cbd5e1;
       flex-shrink: 0;
     }
 
-    .h-info { min-width: 0; flex: 1; }
+    .h-info {
+      min-width: 0;
+      flex: 1;
+    }
+
     .h-name {
       font-size: 0.9rem;
       font-weight: 800;
@@ -836,7 +890,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .h-sub { font-size: 0.74rem; color: var(--accent-green); font-weight: 700; }
+
+    .h-sub {
+      font-size: 0.74rem;
+      color: var(--accent-green);
+      font-weight: 700;
+    }
 
     .empty-box {
       padding: 24px 12px;
@@ -848,18 +907,7 @@
       border-radius: 12px;
     }
 
-    /* ============ TAB 2: DAFTAR PESERTA & PENGATURAN ============ */
-    .dir-toolbar {
-      padding: 14px 18px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border-soft);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    /* ============ TAB 2: DAFTAR PESERTA ============ */
     .directory-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -886,7 +934,7 @@
     .p-card-img-wrap {
       width: 100%;
       aspect-ratio: 4/4;
-      background: #e9f1f7;
+      background: radial-gradient(circle at center, #f4f9fc 0%, #e1edf5 100%);
       position: relative;
       overflow: hidden;
     }
@@ -898,7 +946,9 @@
       object-position: center;
     }
 
-    .p-card.won .p-card-img { filter: grayscale(35%) opacity(0.85); }
+    .p-card.won .p-card-img {
+      filter: grayscale(35%) opacity(0.88);
+    }
 
     .p-status-tag {
       position: absolute;
@@ -922,6 +972,15 @@
       gap: 8px;
     }
 
+    .p-card-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .p-name-input {
       width: 100%;
       font-size: 0.92rem;
@@ -930,10 +989,14 @@
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 5px 8px;
     }
 
-    .p-card-actions { display: flex; gap: 6px; }
+    .p-card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
     .p-card-actions button {
       flex: 1;
       padding: 6px 8px;
@@ -945,16 +1008,17 @@
       background: #f8fafc;
       color: var(--text-muted);
     }
+
     .p-card-actions button.del {
       color: var(--accent-rose);
       border-color: #fecdd3;
       background: var(--accent-rose-bg);
     }
 
-    /* ============ SETTINGS GRID ============ */
+    /* ============ TAB 3: KELOLA & PENGATURAN ============ */
     .settings-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 16px;
       padding: 18px;
     }
@@ -969,7 +1033,11 @@
       gap: 10px;
     }
 
-    .setting-box h3 { font-size: 0.96rem; font-weight: 800; color: var(--navy-header); }
+    .setting-box h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--navy-header);
+    }
 
     .form-input, .form-textarea {
       width: 100%;
@@ -981,7 +1049,11 @@
       color: var(--text-main);
     }
 
-    .form-textarea { min-height: 115px; resize: vertical; line-height: 1.45; }
+    .form-textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.45;
+    }
 
     .file-drop {
       display: flex;
@@ -994,7 +1066,7 @@
       background: #f0f9ff;
       color: var(--navy-header);
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       cursor: pointer;
       text-align: center;
     }
@@ -1026,9 +1098,10 @@
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
       border-top: 6px solid var(--accent-gold);
+      animation: fadeUp 0.22s ease;
     }
 
-    .modal-emoji { font-size: 3rem; margin-bottom: 8px; }
+    .modal-emoji { font-size: 3.2rem; margin-bottom: 8px; }
     .modal-kicker {
       font-size: 0.82rem;
       font-weight: 800;
@@ -1038,7 +1111,7 @@
       margin-bottom: 10px;
     }
     .modal-text {
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       font-weight: 800;
       color: var(--text-main);
       line-height: 1.4;
@@ -1059,11 +1132,14 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
       z-index: 130;
       opacity: 0;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: all 0.25s ease;
       pointer-events: none;
     }
 
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
@@ -1081,9 +1157,9 @@
       </div>
       <div class="header-title-wrap">
         <h1>Tukar Kado · FB Service Team</h1>
-        <div class="header-subtitle">Platinum Hotel &amp; Convention Hall Balikpapan • Selasa, 29 Desember 2026</div>
         <div class="header-meta">
-          <span class="save-pill" id="save-status-pill"><span class="save-dot"></span> Tersimpan Aman (IndexedDB)</span>
+          <span class="event-pill">SELASA, 29 DESEMBER 2026</span>
+          <span class="live-pill"><span class="live-dot"></span> LIVE · EKSKLUSI AKTIF</span>
           <span class="clock-pill" id="live-clock">🕒 --:--:-- WITA</span>
         </div>
       </div>
@@ -1091,9 +1167,9 @@
 
     <div class="header-actions">
       <button class="h-btn" id="drumroll-btn" title="Efek Drumroll">🥁 Drumroll</button>
-      <button class="h-btn" id="fanfare-btn" title="Efek Fanfare & Confetti">🎉 Fanfare</button>
+      <button class="h-btn" id="fanfare-btn" title="Efek Tepuk Tangan / Fanfare">🎉 Fanfare</button>
       <button class="h-btn" id="sound-toggle-btn" title="Matikan/Nyalakan Suara">🔊 Suara</button>
-      <button class="h-btn white" id="fullscreen-btn" title="Layar Penuh Videotron/TV">⛶ Fullscreen</button>
+      <button class="h-btn white" id="fullscreen-btn" title="Layar Penuh untuk Videotron/TV">⛶ Fullscreen</button>
     </div>
   </header>
 
@@ -1105,7 +1181,10 @@
           🎁 Panggung Spin <span class="tab-badge" id="badge-pool">0 Sisa</span>
         </button>
         <button class="tab-btn" data-tab="directory">
-          👥 Daftar Peserta / Pengaturan <span class="tab-badge" id="badge-total">0</span>
+          👥 Daftar Peserta <span class="tab-badge" id="badge-total">0</span>
+        </button>
+        <button class="tab-btn" data-tab="settings">
+          ⚙️ Kelola &amp; Pengaturan
         </button>
       </div>
 
@@ -1128,7 +1207,7 @@
 
       <div class="kpi-card blue">
         <div>
-          <div class="kpi-label">Belum Dapat / Sisa Pool</div>
+          <div class="kpi-label">Belum Dapat (Sisa Pool)</div>
           <div class="kpi-value" id="kpi-avail">0</div>
           <div class="kpi-sub">Aktif dalam undian spin</div>
         </div>
@@ -1147,7 +1226,7 @@
       <div class="kpi-card rose">
         <div>
           <div class="kpi-label">Putaran / Status</div>
-          <div class="kpi-value" id="kpi-turn">#0</div>
+          <div class="kpi-value" id="kpi-turn">#1</div>
           <div class="kpi-sub" id="kpi-status">Siap Memutar</div>
         </div>
         <div class="kpi-icon">🔥</div>
@@ -1161,7 +1240,7 @@
         <div class="card-panel">
           <div class="panel-banner">
             <h2>📺 Videotron Spin Stage — Tukar Kado 2026</h2>
-            <span class="banner-pill">🔒 Eksklusi Aktif: Tidak Bisa Dapat 2×</span>
+            <span class="banner-pill" id="banner-rule">🔒 Aturan Aktif: Tidak Bisa Dapat 2×</span>
           </div>
 
           <div class="stage-body">
@@ -1175,9 +1254,9 @@
                     <img class="stage-img" id="img-1" src="" alt="Peserta 1" />
                     <div class="empty-stage-box" id="empty-box" style="display:none;">
                       <div class="big-emoji">🎉🏆</div>
-                      <h3 id="empty-title">Semua Peserta Sudah Dapat Hadiah!</h3>
-                      <p id="empty-desc">Klik tombol di bawah untuk mengembalikan semua peserta ke pool spin.</p>
-                      <button class="btn-action btn-gold" id="empty-reset-btn">↻ Reset Status Pemenang (Ke 0)</button>
+                      <h3>Semua Peserta Sudah Mendapat Hadiah!</h3>
+                      <p>Seluruh anggota FB Service Team telah terpilih dalam putaran ini.</p>
+                      <button class="btn-action btn-gold" id="empty-reset-btn">↻ Reset Putaran Baru</button>
                     </div>
                   </div>
                 </div>
@@ -1211,7 +1290,7 @@
 
             <div class="winner-actions" id="winner-actions">
               <button class="btn-action btn-gold" id="open-challenge-btn">🎲 Kartu Tantangan Seru</button>
-              <button class="btn-action btn-blue-outline" id="spin-next-btn">↺ SIAP PUTAR BERIKUTNYA</button>
+              <button class="btn-action btn-blue-outline" id="spin-next-btn">▶ Lanjut Putaran Berikutnya</button>
             </div>
 
             <div class="stage-tools-strip">
@@ -1224,10 +1303,6 @@
                 <button class="t-chip primary" id="timer-toggle-btn">Mulai</button>
                 <button class="t-chip" id="timer-reset-btn">↻</button>
               </div>
-              <label class="auto-standby-label" title="Otomatis kembali ke tampilan hitam-putih setelah pemenang tampil">
-                <input type="checkbox" id="auto-standby-toggle" checked />
-                Auto Kembali ke Hitam Putih
-              </label>
               <div class="kbd-hint">
                 Operator Videotron: Tekan <kbd>Spasi</kbd> untuk <strong>MULAI / STOP</strong> spin
               </div>
@@ -1254,31 +1329,31 @@
       </div>
     </section>
 
-    <!-- ============ TAB 2: DAFTAR PESERTA / PENGATURAN ============ -->
+    <!-- ============ TAB 2: DAFTAR PESERTA ============ -->
     <section class="tab-panel" id="tab-directory">
-      <div class="card-panel" style="margin-bottom:16px;">
+      <div class="card-panel">
         <div class="panel-banner">
-          <h2>⚙️ Upload Foto, Backup &amp; Pengaturan Acara</h2>
-          <span class="banner-pill">Penyimpanan Besar: IndexedDB (PHB_TukarKado_DB)</span>
-        </div>
-
-        <div class="settings-grid">
-          <!-- Upload Banyak Foto -->
-          <div class="setting-box">
-            <h3>🗂️ Upload Banyak Foto Sekaligus</h3>
-            <p style="font-size:0.82rem;color:var(--text-muted);">
-              Otomatis dikompres tajam (max 900px, JPEG 0.85) &amp; disimpan permanen ke <strong>IndexedDB</strong> agar tidak pernah hilang saat refresh.
-            </p>
-            <label class="file-drop" for="input-multi-photos">📤 Pilih Banyak Foto (Multiple Upload)</label>
-            <input type="file" id="input-multi-photos" accept="image/*" multiple />
-            <button class="btn-action btn-rose-outline" id="clear-dummy-btn" style="justify-content:center;">
-              🧹 Hapus Semua Dummy &amp; Upload Foto Asli
-            </button>
+          <h2>👥 Daftar Status Peserta FB Service Team</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="banner-pill" id="dir-avail-pill">0 Belum Dapat</span>
+            <span class="banner-pill" id="dir-won-pill" style="background:rgba(16,185,129,0.35);">0 Sudah Dapat</span>
           </div>
+        </div>
+        <div class="directory-grid" id="directory-grid"></div>
+      </div>
+    </section>
 
+    <!-- ============ TAB 3: KELOLA & PENGATURAN ============ -->
+    <section class="tab-panel" id="tab-settings">
+      <div class="card-panel">
+        <div class="panel-banner">
+          <h2>⚙️ Kelola Data Peserta, Foto &amp; Pengaturan Acara</h2>
+          <span class="banner-pill">Auto-Save Lokal (Offline Ready)</span>
+        </div>
+        <div class="settings-grid">
           <!-- Tambah 1 Peserta -->
           <div class="setting-box">
-            <h3>➕ Tambah 1 Peserta Manual</h3>
+            <h3>➕ Tambah Peserta Manual</h3>
             <input type="text" class="form-input" id="input-name" placeholder="Nama lengkap peserta..." />
             <label class="file-drop" for="input-photo">📷 Pilih Foto Peserta (Opsional)</label>
             <input type="file" id="input-photo" accept="image/*" />
@@ -1286,22 +1361,14 @@
             <button class="btn-action btn-green" id="add-btn" style="justify-content:center;">Simpan Peserta</button>
           </div>
 
-          <!-- Backup & Reset -->
+          <!-- Upload Banyak Foto -->
           <div class="setting-box">
-            <h3>💾 Backup (.json) &amp; Reset Putaran</h3>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-action btn-blue-outline" id="export-json-btn" style="flex:1;justify-content:center;">⬇ Backup (.json)</button>
-              <label class="file-drop" for="import-json-input" style="flex:1;padding:9px;font-size:0.84rem;">⬆ Restore (.json)</label>
-              <input type="file" id="import-json-input" accept=".json,application/json" />
-            </div>
-            <button class="btn-action btn-gold" id="reset-status-btn" style="justify-content:center;margin-top:4px;">
-              ↻ Reset Status Pemenang (Ke 0)
-            </button>
-            <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;margin-top:6px;">
-              <span>Kecepatan Spin</span>
-              <span id="speed-label" style="color:var(--accent-blue);">60 ms</span>
-            </div>
-            <input type="range" id="speed-range" min="35" max="140" step="5" value="60" style="width:100%;accent-color:#0284c7;" />
+            <h3>🗂️ Upload Banyak Foto Sekaligus</h3>
+            <p style="font-size:0.82rem;color:var(--text-muted);">
+              Otomatis mengambil nama dari nama file foto (contoh: <em>Budi Santoso.jpg</em>). Gambar dikompres agar tetap tajam &amp; ringan.
+            </p>
+            <label class="file-drop" for="input-multi-photos">📤 Pilih Banyak Foto (Multiple Upload)</label>
+            <input type="file" id="input-multi-photos" accept="image/*" multiple />
           </div>
 
           <!-- Kartu Tantangan -->
@@ -1311,19 +1378,27 @@
             <textarea class="form-textarea" id="challenge-textarea"></textarea>
             <button class="btn-action btn-blue-outline" id="save-challenge-btn" style="justify-content:center;">Simpan Daftar Tantangan</button>
           </div>
-        </div>
-      </div>
 
-      <!-- DAFTAR KARTU PESERTA -->
-      <div class="card-panel">
-        <div class="panel-banner">
-          <h2>👥 Daftar Peserta FB Service Team (Edit Nama Langsung)</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <span class="banner-pill" id="dir-avail-pill">0 Belum Dapat</span>
-            <span class="banner-pill" id="dir-won-pill" style="background:rgba(16,185,129,0.35);">0 Sudah Dapat</span>
+          <!-- Kecepatan & Backup -->
+          <div class="setting-box">
+            <h3>⚡ Kecepatan Spin &amp; Backup Data</h3>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;">
+              <span>Cepat</span>
+              <span id="speed-label" style="color:var(--accent-blue);">60 ms</span>
+              <span>Lambat</span>
+            </div>
+            <input type="range" id="speed-range" min="35" max="140" step="5" value="60" style="width:100%;accent-color:#0284c7;" />
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn-action btn-blue-outline" id="export-json-btn" style="flex:1;justify-content:center;">⬇ Export JSON</button>
+              <label class="file-drop" for="import-json-input" style="flex:1;padding:9px;font-size:0.84rem;">⬆ Import JSON</label>
+              <input type="file" id="import-json-input" accept=".json,application/json" />
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button class="btn-action btn-gold" id="reset-status-btn" style="flex:1;justify-content:center;">↻ Reset Status Putaran</button>
+              <button class="btn-action btn-rose-outline" id="reset-all-btn" style="flex:1;justify-content:center;">🗑 Reset Data Awal</button>
+            </div>
           </div>
         </div>
-        <div class="directory-grid" id="directory-grid"></div>
       </div>
     </section>
   </main>
@@ -1345,11 +1420,9 @@
 
   <script>
     (function () {
-      // ============ INDEXEDDB CONFIG ============
-      const DB_NAME = 'PHB_TukarKado_DB';
-      const DB_VERSION = 1;
-      const STORE_NAME = 'state';
-      const STATE_KEY = 'app_state_v1';
+      const STORAGE_P = 'platinum_tk_participants_v1';
+      const STORAGE_H = 'platinum_tk_history_v1';
+      const STORAGE_C = 'platinum_tk_challenges_v1';
 
       const DEFAULT_CHALLENGES = [
         'Sebutkan 1 hal paling berkesan di FB Service Team selama 2026!',
@@ -1361,32 +1434,29 @@
         'Kasih gombalan 1 kalimat untuk rekan kerja yang ada di sebelahmu!'
       ];
 
-      let dbInstance = null;
       let participants = [];
       let historyLog = [];
       let challenges = [...DEFAULT_CHALLENGES];
-      let eventMode = 'relay';
-      let spinMs = 60;
+      let eventMode = 'relay'; // 'relay' | 'pair'
 
       let isSpinning = false;
       let isStopping = false;
       let spinTimer = null;
-      let autoStandbyTimer = null;
-      let autoStandby = true;
       let idx1 = 0, idx2 = 1;
+      let spinMs = 60;
 
       let soundOn = true;
       let audioCtx = null;
       let drumInterval = null;
       let pendingPhoto = null;
 
+      // Timer
       let timerTotal = 30;
       let timerLeft = 30;
       let timerInterval = null;
 
-      // DOM Elements
+      // Elements
       const liveClock = document.getElementById('live-clock');
-      const saveStatusPill = document.getElementById('save-status-pill');
       const spinArena = document.getElementById('spin-arena');
       const slotRole1 = document.getElementById('slot-role-1');
       const slot2Unit = document.getElementById('slot-2-unit');
@@ -1395,8 +1465,6 @@
       const img1 = document.getElementById('img-1');
       const img2 = document.getElementById('img-2');
       const emptyBox = document.getElementById('empty-box');
-      const emptyTitle = document.getElementById('empty-title');
-      const emptyDesc = document.getElementById('empty-desc');
       const label1 = document.getElementById('label-1');
       const label2 = document.getElementById('label-2');
       const name1 = document.getElementById('name-1');
@@ -1406,7 +1474,6 @@
       const winnerActions = document.getElementById('winner-actions');
       const openChallengeBtn = document.getElementById('open-challenge-btn');
       const spinNextBtn = document.getElementById('spin-next-btn');
-      const autoStandbyToggle = document.getElementById('auto-standby-toggle');
 
       const kpiTotal = document.getElementById('kpi-total');
       const kpiAvail = document.getElementById('kpi-avail');
@@ -1447,7 +1514,6 @@
       const singlePhotoStatus = document.getElementById('single-photo-status');
       const addBtn = document.getElementById('add-btn');
       const inputMultiPhotos = document.getElementById('input-multi-photos');
-      const clearDummyBtn = document.getElementById('clear-dummy-btn');
       const challengeTextarea = document.getElementById('challenge-textarea');
       const saveChallengeBtn = document.getElementById('save-challenge-btn');
       const speedRange = document.getElementById('speed-range');
@@ -1455,6 +1521,7 @@
       const exportJsonBtn = document.getElementById('export-json-btn');
       const importJsonInput = document.getElementById('import-json-input');
       const resetStatusBtn = document.getElementById('reset-status-btn');
+      const resetAllBtn = document.getElementById('reset-all-btn');
       const toastEl = document.getElementById('toast');
 
       function showToast(msg) {
@@ -1473,7 +1540,7 @@
       setInterval(updateClock, 1000);
       updateClock();
 
-      // Placeholder SVG Avatar
+      // Avatar generator
       function makeAvatar(name, c1, c2) {
         const parts = name.trim().split(/\s+/);
         const init = ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase();
@@ -1497,7 +1564,6 @@
         return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
       }
 
-      // 6 Default Dummy Participants (only on very first launch)
       function defaultParticipants() {
         const list = [
           ['Andi Pratama', '#0284c7', '#004f7c'],
@@ -1505,133 +1571,47 @@
           ['Budi Santoso', '#10b981', '#047857'],
           ['Dewi Lestari', '#7c3aed', '#4c1d95'],
           ['Rizky Hidayat', '#eab308', '#a16207'],
-          ['Nadia Putri', '#0891b2', '#155e75']
+          ['Nadia Putri', '#0891b2', '#155e75'],
+          ['Fajar Nugroho', '#2563eb', '#1e3a8a'],
+          ['Rina Marlina', '#db2777', '#831843']
         ];
         return list.map((item, i) => ({
-          id: 'dummy_' + i + '_' + Date.now(),
+          id: 'def_' + i + '_' + Date.now(),
           name: item[0],
           photo: makeAvatar(item[0], item[1], item[2]),
-          hasWon: false,
-          isDummy: true
+          hasWon: false
         }));
       }
 
-      // ============ INDEXEDDB HELPERS ============
-      function openDB() {
-        return new Promise((resolve, reject) => {
-          if (!window.indexedDB) {
-            reject(new Error('IndexedDB tidak didukung'));
-            return;
-          }
-          const req = indexedDB.open(DB_NAME, DB_VERSION);
-          req.onupgradeneeded = (e) => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains(STORE_NAME)) {
-              db.createObjectStore(STORE_NAME);
-            }
-          };
-          req.onsuccess = (e) => {
-            dbInstance = e.target.result;
-            resolve(dbInstance);
-          };
-          req.onerror = (e) => reject(e.target.error);
-        });
-      }
-
-      function idbGet(key) {
-        return new Promise((resolve) => {
-          if (!dbInstance) return resolve(null);
-          try {
-            const tx = dbInstance.transaction(STORE_NAME, 'readonly');
-            const req = tx.objectStore(STORE_NAME).get(key);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
-          } catch (e) {
-            resolve(null);
-          }
-        });
-      }
-
-      function idbSet(key, val) {
-        return new Promise((resolve) => {
-          if (!dbInstance) return resolve(false);
-          try {
-            const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
-            tx.objectStore(STORE_NAME).put(val, key);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-          } catch (e) {
-            resolve(false);
-          }
-        });
-      }
-
-      function flashSaveBadge(text) {
-        saveStatusPill.innerHTML = `<span class="save-dot"></span> ${text}`;
-      }
-
-      async function saveData() {
-        const payload = {
-          participants,
-          historyLog,
-          challenges,
-          eventMode,
-          spinMs,
-          autoStandby,
-          updatedAt: Date.now()
-        };
-        const ok = await idbSet(STATE_KEY, payload);
-        if (ok) {
-          flashSaveBadge('Tersimpan Aman');
-        } else {
-          flashSaveBadge('Mode Sementara');
-        }
+      function loadData() {
         try {
-          localStorage.setItem('phb_tk_meta_v1', JSON.stringify({ eventMode, spinMs, count: participants.length }));
-        } catch (e) {}
-      }
-
-      async function loadData() {
-        try {
-          await openDB();
-          const saved = await idbGet(STATE_KEY);
-          if (saved && Array.isArray(saved.participants)) {
-            participants = saved.participants;
-            historyLog = Array.isArray(saved.historyLog) ? saved.historyLog : [];
-            if (Array.isArray(saved.challenges) && saved.challenges.length > 0) {
-              challenges = saved.challenges;
-            }
-            if (saved.eventMode === 'pair' || saved.eventMode === 'relay') {
-              eventMode = saved.eventMode;
-            }
-            if (typeof saved.spinMs === 'number') {
-              spinMs = saved.spinMs;
-            }
-            if (typeof saved.autoStandby === 'boolean') {
-              autoStandby = saved.autoStandby;
-            }
-            flashSaveBadge('Tersimpan Aman');
-          } else {
-            // First launch: clean initial state (0 winners, 6 dummies)
-            participants = defaultParticipants();
-            historyLog = [];
-            challenges = [...DEFAULT_CHALLENGES];
-            await saveData();
+          const sp = localStorage.getItem(STORAGE_P);
+          const sh = localStorage.getItem(STORAGE_H);
+          const sc = localStorage.getItem(STORAGE_C);
+          participants = sp ? JSON.parse(sp) : defaultParticipants();
+          if (!Array.isArray(participants) || participants.length === 0) participants = defaultParticipants();
+          historyLog = sh ? JSON.parse(sh) : [];
+          if (sc) {
+            const pc = JSON.parse(sc);
+            if (Array.isArray(pc) && pc.length > 0) challenges = pc;
           }
         } catch (e) {
           participants = defaultParticipants();
           historyLog = [];
-          flashSaveBadge('Mode Fallback');
         }
-
         challengeTextarea.value = challenges.join('\n');
-        speedRange.value = spinMs;
-        speedLabel.textContent = `${spinMs} ms`;
-        autoStandbyToggle.checked = autoStandby;
-        applyModeUI(eventMode);
       }
 
-      // Compress image (max 900px, JPEG 0.85)
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_P, JSON.stringify(participants));
+          localStorage.setItem(STORAGE_H, JSON.stringify(historyLog));
+          localStorage.setItem(STORAGE_C, JSON.stringify(challenges));
+        } catch (e) {
+          showToast('⚠️ Penyimpanan penuh! Gunakan Export JSON.');
+        }
+      }
+
       function compressImage(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -1655,7 +1635,7 @@
         });
       }
 
-      // ============ AUDIO ============
+      // Audio
       function getCtx() {
         if (!soundOn) return null;
         if (!audioCtx) {
@@ -1720,7 +1700,7 @@
         }
       }
 
-      // ============ CONFETTI ============
+      // Confetti
       const cCanvas = document.getElementById('confetti-canvas');
       const cCtx = cCanvas.getContext('2d');
       let confetti = [];
@@ -1756,16 +1736,16 @@
           p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.r += p.vr; p.life--;
           cCtx.save();
           cCtx.translate(p.x, p.y);
-      function resetToStandby() {
-        clearTimeout(autoStandbyTimer);
-        autoStandbyTimer = null;
-        frame1.classList.remove('is-winner', 'is-spinning');
-        frame2.classList.remove('is-winner', 'is-spinning');
-        winnerActions.classList.remove('show');
-        renderAll();
+          cCtx.rotate((p.r * Math.PI) / 180);
+          cCtx.fillStyle = p.c;
+          cCtx.globalAlpha = Math.max(0, Math.min(1, p.life / 40));
+          cCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.55);
+          cCtx.restore();
+        }
+        if (confetti.length > 0) cAnim = requestAnimationFrame(drawConfetti);
       }
 
-      // ============ RENDER ============
+      // Helpers
       const getPool = () => participants.filter(p => !p.hasWon);
       const getWon = () => participants.filter(p => p.hasWon);
 
@@ -1776,7 +1756,7 @@
         kpiTotal.textContent = participants.length;
         kpiAvail.textContent = pool.length;
         kpiWon.textContent = won.length;
-        kpiTurn.textContent = `#${historyLog.length}`;
+        kpiTurn.textContent = `#${historyLog.length + 1}`;
         badgePool.textContent = `${pool.length} Sisa`;
         badgeTotal.textContent = participants.length;
         historyCountPill.textContent = `${historyLog.length} Tercatat`;
@@ -1784,34 +1764,21 @@
         dirWonPill.textContent = `${won.length} Sudah Dapat`;
 
         const minNeed = eventMode === 'pair' ? 2 : 1;
-        if (participants.length === 0) {
+        if (pool.length < minNeed) {
           spinBtn.disabled = true;
-          img1.style.display = 'none';
-          emptyBox.style.display = 'block';
-          emptyTitle.textContent = 'Belum Ada Peserta';
-          emptyDesc.textContent = 'Buka tab "Daftar Peserta / Pengaturan" untuk mengunggah foto asli tim.';
-          emptyResetBtn.style.display = 'none';
-          name1.textContent = 'Kosong';
-          label1.textContent = 'Silakan Upload Foto';
-          kpiStatus.textContent = 'Menunggu Foto';
-        } else if (pool.length < minNeed) {
-          spinBtn.disabled = true;
-          emptyResetBtn.style.display = 'inline-flex';
           if (pool.length === 0) {
             img1.style.display = 'none';
             emptyBox.style.display = 'block';
-            emptyTitle.textContent = 'Semua Peserta Sudah Dapat Hadiah!';
-            emptyDesc.textContent = 'Klik tombol di bawah untuk mengembalikan semua peserta ke pool spin.';
             name1.textContent = 'Selesai!';
-            label1.textContent = 'Semua Sudah Dapat';
+            label1.textContent = 'Semua Sudah Dapat Hadiah';
             kpiStatus.textContent = 'Acara Selesai';
           } else {
             img1.style.display = 'block';
             emptyBox.style.display = 'none';
             img1.src = pool[0].photo;
             name1.textContent = pool[0].name;
-            label1.textContent = 'Sisa 1 (Gunakan Mode Estafet)';
-            kpiStatus.textContent = 'Sisa 1 Peserta';
+            label1.textContent = 'Sisa 1 Orang (Pakai Mode Estafet)';
+            kpiStatus.textContent = 'Tersisa 1 Peserta';
           }
         } else {
           spinBtn.disabled = false;
@@ -1819,17 +1786,12 @@
           emptyBox.style.display = 'none';
           if (!isSpinning && !frame1.classList.contains('is-winner')) {
             img1.src = pool[0].photo;
-            img1.classList.add('is-standby');
-            frame1.classList.add('is-standby');
             name1.textContent = 'Siap Diputar';
-            label1.textContent = historyLog.length === 0 ? 'Belum Ada Pemenang' : `${pool.length} Peserta Tersisa`;
-            kpiStatus.textContent = 'Siap Memutar';
+            label1.textContent = `${pool.length} Peserta Tersisa`;
             if (eventMode === 'pair' && pool[1]) {
               img2.src = pool[1].photo;
-              img2.classList.add('is-standby');
-              frame2.classList.add('is-standby');
               name2.textContent = 'Siap Diputar';
-              label2.textContent = 'Belum Ada Pemenang';
+              label2.textContent = 'Calon Penerima';
             }
           }
         }
@@ -1866,76 +1828,71 @@
         }
 
         // Directory Grid
-        if (participants.length === 0) {
-          directoryGrid.innerHTML = '<div class="empty-box" style="grid-column:1/-1;">Daftar peserta kosong. Silakan upload foto asli di atas.</div>';
-        } else {
-          directoryGrid.innerHTML = participants.map(p => `
-            <div class="p-card ${p.hasWon ? 'won' : ''}">
-              <div class="p-card-img-wrap">
-                <img class="p-card-img" src="${p.photo}" alt="${p.name}" />
-                <span class="p-status-tag ${p.hasWon ? 'won' : 'avail'}">
-                  ${p.hasWon ? '✓ Sudah Dapat' : 'Belum Dapat'}
-                </span>
-              </div>
-              <div class="p-card-body">
-                <input class="p-name-input" type="text" value="${p.name.replace(/"/g, '&quot;')}" data-edit-name-id="${p.id}" title="Edit nama peserta" />
-                <div class="p-card-actions">
-                  <button data-toggle-id="${p.id}">${p.hasWon ? 'Kembalikan' : 'Tandai Dapat'}</button>
-                  <button class="del" data-del-id="${p.id}">Hapus</button>
-                </div>
+        directoryGrid.innerHTML = participants.map(p => `
+          <div class="p-card ${p.hasWon ? 'won' : ''}">
+            <div class="p-card-img-wrap">
+              <img class="p-card-img" src="${p.photo}" alt="${p.name}" />
+              <span class="p-status-tag ${p.hasWon ? 'won' : 'avail'}">
+                ${p.hasWon ? '✓ Sudah Dapat' : 'Belum Dapat'}
+              </span>
+            </div>
+            <div class="p-card-body">
+              <input class="p-name-input" type="text" value="${p.name.replace(/"/g, '&quot;')}" data-edit-name-id="${p.id}" title="Klik untuk edit nama peserta" />
+              <div class="p-card-actions">
+                <button data-toggle-id="${p.id}">${p.hasWon ? 'Kembalikan' : 'Tandai Dapat'}</button>
+                <button class="del" data-del-id="${p.id}">Hapus</button>
               </div>
             </div>
-          `).join('');
+          </div>
+        `).join('');
 
-          directoryGrid.querySelectorAll('[data-edit-name-id]').forEach(inp => {
-            inp.addEventListener('change', () => {
-              const p = participants.find(x => x.id === inp.dataset.editNameId);
-              if (!p) return;
-              const cleaned = inp.value.trim();
-              if (!cleaned) { inp.value = p.name; return; }
-              p.name = cleaned;
-              saveData();
-              showToast(`✓ Nama diperbarui: ${p.name}`);
-            });
+        directoryGrid.querySelectorAll('[data-edit-name-id]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const p = participants.find(x => x.id === inp.dataset.editNameId);
+            if (!p) return;
+            const cleaned = inp.value.trim();
+            if (!cleaned) {
+              inp.value = p.name;
+              return;
+            }
+            p.name = cleaned;
+            saveData();
+            showToast(`✓ Nama diperbarui menjadi ${p.name}`);
           });
+        });
 
-          directoryGrid.querySelectorAll('[data-toggle-id]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const p = participants.find(x => x.id === btn.dataset.toggleId);
-              if (!p) return;
-              p.hasWon = !p.hasWon;
-              saveData();
-              renderAll();
-              showToast(p.hasWon ? `${p.name} ditandai sudah dapat.` : `${p.name} dikembalikan ke pool.`);
-            });
+        directoryGrid.querySelectorAll('[data-toggle-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = participants.find(x => x.id === btn.dataset.toggleId);
+            if (!p) return;
+            p.hasWon = !p.hasWon;
+            saveData();
+            renderAll();
+            showToast(p.hasWon ? `${p.name} ditandai sudah dapat.` : `${p.name} dikembalikan ke pool.`);
           });
+        });
 
-          directoryGrid.querySelectorAll('[data-del-id]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              participants = participants.filter(x => x.id !== btn.dataset.delId);
-              saveData();
-              renderAll();
-              showToast('Peserta dihapus.');
-            });
+        directoryGrid.querySelectorAll('[data-del-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            participants = participants.filter(x => x.id !== btn.dataset.delId);
+            saveData();
+            renderAll();
+            showToast('Peserta dihapus.');
           });
-        }
+        });
       }
 
-      // ============ SPIN LOGIC ============
+      // Spin Logic
       function startSpin() {
         const pool = getPool();
         const minNeed = eventMode === 'pair' ? 2 : 1;
         if (pool.length < minNeed || isSpinning) return;
 
-        clearTimeout(autoStandbyTimer);
-        autoStandbyTimer = null;
         isSpinning = true;
         isStopping = false;
         winnerActions.classList.remove('show');
-        frame1.classList.remove('is-winner', 'is-standby');
-        frame2.classList.remove('is-winner', 'is-standby');
-        img1.classList.remove('is-standby');
-        img2.classList.remove('is-standby');
+        frame1.classList.remove('is-winner');
+        frame2.classList.remove('is-winner');
         frame1.classList.add('is-spinning');
         if (eventMode === 'pair') frame2.classList.add('is-spinning');
         kpiStatus.textContent = 'Mengacak...';
@@ -1949,14 +1906,14 @@
           if (eventMode === 'pair' && list.length >= 2) {
             idx1 = Math.floor(Math.random() * list.length);
             do { idx2 = Math.floor(Math.random() * list.length); } while (idx2 === idx1);
-            img1.src = list[idx1].photo; name1.textContent = list[idx1].name;
-            img2.src = list[idx2].photo; name2.textContent = list[idx2].name;
+            img1.src = list[idx1].photo; img1.classList.add('blur-fast'); name1.textContent = list[idx1].name;
+            img2.src = list[idx2].photo; img2.classList.add('blur-fast'); name2.textContent = list[idx2].name;
           } else {
             if (list.length > 1) {
               let n; do { n = Math.floor(Math.random() * list.length); } while (n === idx1);
               idx1 = n;
             } else idx1 = 0;
-            img1.src = list[idx1].photo; name1.textContent = list[idx1].name;
+            img1.src = list[idx1].photo; img1.classList.add('blur-fast'); name1.textContent = list[idx1].name;
           }
           playTick();
           spinTimer = setTimeout(loop, spinMs);
@@ -1982,11 +1939,11 @@
           if (eventMode === 'pair' && pool.length >= 2) {
             idx1 = (idx1 + 1) % pool.length;
             idx2 = (idx1 + 1) % pool.length;
-            img1.src = pool[idx1].photo; name1.textContent = pool[idx1].name;
-            img2.src = pool[idx2].photo; name2.textContent = pool[idx2].name;
+            img1.src = pool[idx1].photo; img1.classList.toggle('blur-fast', delay < 180); name1.textContent = pool[idx1].name;
+            img2.src = pool[idx2].photo; img2.classList.toggle('blur-fast', delay < 180); name2.textContent = pool[idx2].name;
           } else {
             idx1 = pool.length > 1 ? (idx1 + 1) % pool.length : 0;
-            img1.src = pool[idx1].photo; name1.textContent = pool[idx1].name;
+            img1.src = pool[idx1].photo; img1.classList.toggle('blur-fast', delay < 180); name1.textContent = pool[idx1].name;
           }
           playTick();
           step++;
@@ -2000,13 +1957,14 @@
       function lockWinner(w1, w2) {
         isSpinning = false;
         isStopping = false;
-        frame1.classList.remove('is-spinning', 'is-standby');
-        frame2.classList.remove('is-spinning', 'is-standby');
-        img1.classList.remove('is-standby');
-        img2.classList.remove('is-standby');
+        img1.classList.remove('blur-fast');
+        img2.classList.remove('blur-fast');
+        frame1.classList.remove('is-spinning');
+        frame2.classList.remove('is-spinning');
         frame1.classList.add('is-winner');
         if (w2) frame2.classList.add('is-winner');
 
+        // Aturan ketat: otomatis ditandai hasWon = true (dikeluarkan dari pool!)
         w1.hasWon = true;
         if (w2) w2.hasWon = true;
 
@@ -2035,30 +1993,20 @@
         playFanfare();
         launchConfetti();
         showToast(w2 ? `🎉 ${w1.name} ➔ ${w2.name} dikeluarkan dari pool!` : `🎉 ${w1.name} terpilih & dikeluarkan dari pool!`);
-
-        clearTimeout(autoStandbyTimer);
-        if (autoStandby) {
-          autoStandbyTimer = setTimeout(() => {
-            if (!isSpinning) {
-              resetToStandby();
-            }
-          }, 4000);
-        }
       }
-      spinNextBtn.addEventListener('click', resetToStandby);
 
-      autoStandbyToggle.addEventListener('change', (e) => {
-        autoStandby = e.target.checked;
-        if (!autoStandby) {
-          clearTimeout(autoStandbyTimer);
-          autoStandbyTimer = null;
-        }
-        saveData();
-        showToast(autoStandby ? '✓ Auto kembali ke hitam-putih aktif' : 'Auto kembali ke hitam-putih dimatikan');
-      });
+      // Events
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
       });
 
-      function applyModeUI(m) {
+      function setMode(m) {
+        if (isSpinning) return;
         eventMode = m;
         modeRelayBtn.classList.toggle('active', m === 'relay');
         modePairBtn.classList.toggle('active', m === 'pair');
@@ -2066,15 +2014,9 @@
         spinArena.classList.toggle('is-pair', pair);
         slotRole1.style.display = pair ? 'inline-block' : 'none';
         slot2Unit.style.display = pair ? 'flex' : 'none';
-      }
-
-      function setMode(m) {
-        if (isSpinning) return;
-        applyModeUI(m);
         frame1.classList.remove('is-winner');
         frame2.classList.remove('is-winner');
         winnerActions.classList.remove('show');
-        saveData();
         renderAll();
       }
 
@@ -2090,6 +2032,7 @@
         frame1.classList.remove('is-winner');
         frame2.classList.remove('is-winner');
         winnerActions.classList.remove('show');
+        kpiStatus.textContent = 'Siap Memutar';
         renderAll();
       });
 
@@ -2103,6 +2046,7 @@
         }
       });
 
+      // Undo terakhir
       undoBtn.addEventListener('click', () => {
         if (historyLog.length === 0) return showToast('Belum ada riwayat untuk di-undo.');
         const last = historyLog.pop();
@@ -2134,6 +2078,7 @@
         showToast('✓ Riwayat disalin untuk WhatsApp!');
       });
 
+      // Sound & Fullscreen
       drumrollBtn.addEventListener('click', () => {
         if (drumInterval) { stopDrum(); return; }
         if (!getCtx()) return showToast('Aktifkan suara terlebih dahulu!');
@@ -2222,7 +2167,7 @@
       closeChallengeBtn.addEventListener('click', () => challengeModal.classList.remove('open'));
       challengeModal.addEventListener('click', (e) => { if (e.target === challengeModal) challengeModal.classList.remove('open'); });
 
-      // Upload & Settings
+      // Settings Actions
       inputPhoto.addEventListener('change', async (e) => {
         const f = e.target.files[0];
         if (!f) return;
@@ -2230,82 +2175,62 @@
         singlePhotoStatus.textContent = '✓ Foto siap: ' + f.name;
       });
 
-      addBtn.addEventListener('click', async () => {
+      addBtn.addEventListener('click', () => {
         const name = inputName.value.trim();
         if (!name) return showToast('Masukkan nama peserta!');
         participants.push({
           id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           name,
           photo: pendingPhoto || makeAvatar(name, '#0284c7', '#004f7c'),
-          hasWon: false,
-          isDummy: false
+          hasWon: false
         });
         inputName.value = ''; inputPhoto.value = ''; pendingPhoto = null; singlePhotoStatus.textContent = '';
-        await saveData(); renderAll();
-        showToast(`✓ ${name} disimpan ke IndexedDB!`);
+        saveData(); renderAll();
+        showToast(`✓ ${name} ditambahkan!`);
       });
 
       inputMultiPhotos.addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []);
-        if (!files.length) return;
-        flashSaveBadge('Menyimpan Foto...');
         let c = 0;
         for (const f of files) {
           try {
             const photo = await compressImage(f);
             const clean = f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-            participants.push({
-              id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-              name: clean || 'Peserta',
-              photo,
-              hasWon: false,
-              isDummy: false
-            });
+            participants.push({ id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), name: clean || 'Peserta', photo, hasWon: false });
             c++;
           } catch (err) {}
         }
         inputMultiPhotos.value = '';
-        await saveData(); renderAll();
-        showToast(`✓ ${c} foto berhasil disimpan permanen di IndexedDB!`);
+        saveData(); renderAll();
+        showToast(`✓ ${c} peserta berhasil diupload!`);
       });
 
-      clearDummyBtn.addEventListener('click', async () => {
-        participants = participants.filter(p => !p.isDummy);
-        historyLog = historyLog.filter(h => participants.some(p => p.id === h.id1));
-        frame1.classList.remove('is-winner');
-        frame2.classList.remove('is-winner');
-        winnerActions.classList.remove('show');
-        await saveData(); renderAll();
-        showToast('🧹 Semua dummy dihapus! Silakan upload foto asli.');
-      });
-
-      saveChallengeBtn.addEventListener('click', async () => {
+      saveChallengeBtn.addEventListener('click', () => {
         const lines = challengeTextarea.value.split('\n').map(x => x.trim()).filter(Boolean);
         challenges = lines.length ? lines : [...DEFAULT_CHALLENGES];
-        await saveData();
+        saveData();
         showToast(`✓ ${challenges.length} tantangan disimpan!`);
       });
 
       speedRange.addEventListener('input', (e) => {
         spinMs = Number(e.target.value);
         speedLabel.textContent = `${spinMs} ms`;
-        saveData();
       });
 
       exportJsonBtn.addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify({ participants, historyLog, challenges, eventMode, spinMs })], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ participants, historyLog, challenges })], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url; a.download = 'platinum-tukar-kado-fb-service.json'; a.click();
         URL.revokeObjectURL(url);
-        showToast('✓ Backup (.json) berhasil diunduh!');
+        showToast('✓ Backup JSON diunduh!');
       });
 
       importJsonInput.addEventListener('change', (e) => {
         const f = e.target.files[0];
         if (!f) return;
         const r = new FileReader();
-        r.onload = async (ev) => {
+        r.onload = (ev) => {
           try {
             const d = JSON.parse(ev.target.result);
             if (Array.isArray(d.participants)) {
@@ -2315,8 +2240,8 @@
                 challenges = d.challenges;
                 challengeTextarea.value = challenges.join('\n');
               }
-              await saveData(); renderAll();
-              showToast('✓ Data & foto berhasil di-restore ke IndexedDB!');
+              saveData(); renderAll();
+              showToast('✓ Data JSON berhasil diimport!');
             }
           } catch (err) { showToast('Format JSON tidak valid.'); }
         };
@@ -2324,26 +2249,35 @@
         importJsonInput.value = '';
       });
 
-      async function resetStatusOnly() {
+      function resetStatusOnly() {
         participants.forEach(p => { p.hasWon = false; });
         historyLog = [];
         frame1.classList.remove('is-winner');
         frame2.classList.remove('is-winner');
         winnerActions.classList.remove('show');
         kpiStatus.textContent = 'Siap Memutar';
-        await saveData(); renderAll();
-        showToast('↻ Status pemenang direset ke 0! Semua foto tetap aman.');
+        saveData(); renderAll();
+        showToast('↻ Putaran direset! Semua peserta kembali ke pool.');
       }
 
       emptyResetBtn.addEventListener('click', resetStatusOnly);
       resetStatusBtn.addEventListener('click', resetStatusOnly);
+      resetAllBtn.addEventListener('click', () => {
+        participants = defaultParticipants();
+        historyLog = [];
+        challenges = [...DEFAULT_CHALLENGES];
+        challengeTextarea.value = challenges.join('\n');
+        frame1.classList.remove('is-winner');
+        frame2.classList.remove('is-winner');
+        winnerActions.classList.remove('show');
+        saveData(); renderAll();
+        showToast('✓ Data dikembalikan ke 8 peserta awal.');
+      });
 
-      // Boot
-      (async () => {
-        await loadData();
-        updateTimer();
-        renderAll();
-      })();
+      // Init
+      loadData();
+      updateTimer();
+      renderAll();
     })();
   </script>
 </body>
