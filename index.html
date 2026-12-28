@@ -537,6 +537,16 @@
       object-fit: contain;
       object-position: center;
       display: block;
+      transition: filter 0.3s ease;
+    }
+
+    .stage-img.is-standby {
+      filter: grayscale(100%) opacity(0.75);
+    }
+
+    .photo-frame.is-standby {
+      background: linear-gradient(145deg, #64748b 0%, #94a3b8 50%, #475569 100%);
+      box-shadow: var(--shadow-md);
     }
 
     .empty-stage-box {
@@ -728,6 +738,28 @@
 
     .t-chip:hover { background: #e0f2fe; color: var(--navy-header); }
     .t-chip.primary { background: var(--navy-header); color: #fff; border-color: var(--navy-header); }
+
+    .auto-standby-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy-header);
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .auto-standby-label input {
+      accent-color: var(--navy-header);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
 
     .kbd-hint { font-size: 0.82rem; color: var(--text-light); font-weight: 600; }
     kbd {
@@ -1179,7 +1211,7 @@
 
             <div class="winner-actions" id="winner-actions">
               <button class="btn-action btn-gold" id="open-challenge-btn">🎲 Kartu Tantangan Seru</button>
-              <button class="btn-action btn-blue-outline" id="spin-next-btn">▶ Lanjut Putaran Berikutnya</button>
+              <button class="btn-action btn-blue-outline" id="spin-next-btn">↺ SIAP PUTAR BERIKUTNYA</button>
             </div>
 
             <div class="stage-tools-strip">
@@ -1192,6 +1224,10 @@
                 <button class="t-chip primary" id="timer-toggle-btn">Mulai</button>
                 <button class="t-chip" id="timer-reset-btn">↻</button>
               </div>
+              <label class="auto-standby-label" title="Otomatis kembali ke tampilan hitam-putih setelah pemenang tampil">
+                <input type="checkbox" id="auto-standby-toggle" checked />
+                Auto Kembali ke Hitam Putih
+              </label>
               <div class="kbd-hint">
                 Operator Videotron: Tekan <kbd>Spasi</kbd> untuk <strong>MULAI / STOP</strong> spin
               </div>
@@ -1335,6 +1371,8 @@
       let isSpinning = false;
       let isStopping = false;
       let spinTimer = null;
+      let autoStandbyTimer = null;
+      let autoStandby = true;
       let idx1 = 0, idx2 = 1;
 
       let soundOn = true;
@@ -1368,6 +1406,7 @@
       const winnerActions = document.getElementById('winner-actions');
       const openChallengeBtn = document.getElementById('open-challenge-btn');
       const spinNextBtn = document.getElementById('spin-next-btn');
+      const autoStandbyToggle = document.getElementById('auto-standby-toggle');
 
       const kpiTotal = document.getElementById('kpi-total');
       const kpiAvail = document.getElementById('kpi-avail');
@@ -1538,6 +1577,7 @@
           challenges,
           eventMode,
           spinMs,
+          autoStandby,
           updatedAt: Date.now()
         };
         const ok = await idbSet(STATE_KEY, payload);
@@ -1567,6 +1607,9 @@
             if (typeof saved.spinMs === 'number') {
               spinMs = saved.spinMs;
             }
+            if (typeof saved.autoStandby === 'boolean') {
+              autoStandby = saved.autoStandby;
+            }
             flashSaveBadge('Tersimpan Aman');
           } else {
             // First launch: clean initial state (0 winners, 6 dummies)
@@ -1584,6 +1627,7 @@
         challengeTextarea.value = challenges.join('\n');
         speedRange.value = spinMs;
         speedLabel.textContent = `${spinMs} ms`;
+        autoStandbyToggle.checked = autoStandby;
         applyModeUI(eventMode);
       }
 
@@ -1712,13 +1756,13 @@
           p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.r += p.vr; p.life--;
           cCtx.save();
           cCtx.translate(p.x, p.y);
-          cCtx.rotate((p.r * Math.PI) / 180);
-          cCtx.fillStyle = p.c;
-          cCtx.globalAlpha = Math.max(0, Math.min(1, p.life / 40));
-          cCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.55);
-          cCtx.restore();
-        }
-        if (confetti.length > 0) cAnim = requestAnimationFrame(drawConfetti);
+      function resetToStandby() {
+        clearTimeout(autoStandbyTimer);
+        autoStandbyTimer = null;
+        frame1.classList.remove('is-winner', 'is-spinning');
+        frame2.classList.remove('is-winner', 'is-spinning');
+        winnerActions.classList.remove('show');
+        renderAll();
       }
 
       // ============ RENDER ============
@@ -1775,13 +1819,17 @@
           emptyBox.style.display = 'none';
           if (!isSpinning && !frame1.classList.contains('is-winner')) {
             img1.src = pool[0].photo;
+            img1.classList.add('is-standby');
+            frame1.classList.add('is-standby');
             name1.textContent = 'Siap Diputar';
-            label1.textContent = `${pool.length} Peserta Tersisa`;
+            label1.textContent = historyLog.length === 0 ? 'Belum Ada Pemenang' : `${pool.length} Peserta Tersisa`;
             kpiStatus.textContent = 'Siap Memutar';
             if (eventMode === 'pair' && pool[1]) {
               img2.src = pool[1].photo;
+              img2.classList.add('is-standby');
+              frame2.classList.add('is-standby');
               name2.textContent = 'Siap Diputar';
-              label2.textContent = 'Calon Penerima';
+              label2.textContent = 'Belum Ada Pemenang';
             }
           }
         }
@@ -1879,11 +1927,15 @@
         const minNeed = eventMode === 'pair' ? 2 : 1;
         if (pool.length < minNeed || isSpinning) return;
 
+        clearTimeout(autoStandbyTimer);
+        autoStandbyTimer = null;
         isSpinning = true;
         isStopping = false;
         winnerActions.classList.remove('show');
-        frame1.classList.remove('is-winner');
-        frame2.classList.remove('is-winner');
+        frame1.classList.remove('is-winner', 'is-standby');
+        frame2.classList.remove('is-winner', 'is-standby');
+        img1.classList.remove('is-standby');
+        img2.classList.remove('is-standby');
         frame1.classList.add('is-spinning');
         if (eventMode === 'pair') frame2.classList.add('is-spinning');
         kpiStatus.textContent = 'Mengacak...';
@@ -1948,8 +2000,10 @@
       function lockWinner(w1, w2) {
         isSpinning = false;
         isStopping = false;
-        frame1.classList.remove('is-spinning');
-        frame2.classList.remove('is-spinning');
+        frame1.classList.remove('is-spinning', 'is-standby');
+        frame2.classList.remove('is-spinning', 'is-standby');
+        img1.classList.remove('is-standby');
+        img2.classList.remove('is-standby');
         frame1.classList.add('is-winner');
         if (w2) frame2.classList.add('is-winner');
 
@@ -1981,16 +2035,27 @@
         playFanfare();
         launchConfetti();
         showToast(w2 ? `🎉 ${w1.name} ➔ ${w2.name} dikeluarkan dari pool!` : `🎉 ${w1.name} terpilih & dikeluarkan dari pool!`);
-      }
 
-      // ============ EVENTS ============
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-          btn.classList.add('active');
-          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-        });
+        clearTimeout(autoStandbyTimer);
+        if (autoStandby) {
+          autoStandbyTimer = setTimeout(() => {
+            if (!isSpinning) {
+              resetToStandby();
+            }
+          }, 4000);
+        }
+      }
+      spinNextBtn.addEventListener('click', resetToStandby);
+
+      autoStandbyToggle.addEventListener('change', (e) => {
+        autoStandby = e.target.checked;
+        if (!autoStandby) {
+          clearTimeout(autoStandbyTimer);
+          autoStandbyTimer = null;
+        }
+        saveData();
+        showToast(autoStandby ? '✓ Auto kembali ke hitam-putih aktif' : 'Auto kembali ke hitam-putih dimatikan');
+      });
       });
 
       function applyModeUI(m) {
